@@ -27,6 +27,7 @@ body{background:#e9edf3;color:#0f2a4a}
 .bad{border-color:#b91c1c;background:#fef2f2}
 section{scroll-margin-top:calc(132px + env(safe-area-inset-top,0px))}
 @media print{body>*:not(#doc-gestao){display:none!important}#doc-gestao{position:static!important;overflow:visible!important}#doc-gestao .nop{display:none!important}#doc-gestao *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#doc-gestao .shadow-sm{break-inside:avoid}body{background:#fff!important}}
+@page{size:A4;margin:8mm}@media print{#doc-gestao {padding:0!important}#doc-gestao >div{max-width:none!important}#doc-gestao .ind{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}#doc-gestao .ind>*{margin:0!important}#doc-gestao .ind>:first-child{grid-column:1/-1;gap:6px}#doc-gestao .ind>:last-child{grid-column:1/-1}#doc-gestao .rounded-2xl{padding:7px 9px!important;border-radius:8px;box-shadow:none}#doc-gestao img{width:52px;height:52px}#doc-gestao svg{width:100px;height:100px}#doc-gestao h1{font-size:16px;line-height:1.2}#doc-gestao h3{font-size:12px;margin-bottom:3px}#doc-gestao p{line-height:1.3}#doc-gestao .text-5xl{font-size:26px;line-height:1.1}#doc-gestao .text-lg{font-size:12px;line-height:1.3}#doc-gestao .text-sm{font-size:10.5px;line-height:1.3}#doc-gestao .text-xs{font-size:9.5px;line-height:1.3}#doc-gestao .mb-2{margin-bottom:2px}#doc-gestao .mb-3{margin-bottom:5px}#doc-gestao .py-1{padding-top:1px;padding-bottom:1px}#doc-gestao .h-3{height:6px}#doc-gestao .mt-3{margin-top:6px}#doc-gestao .mt-12{margin-top:28px;break-inside:avoid;font-size:11px}:root,body{padding:0!important;margin:0!important}}
 </style>
 </head>
 <body>
@@ -377,7 +378,7 @@ function resumir(regs,mes){const doMes=m=>regs.filter(r=>r.d.slice(0,7)===m),l=d
  const s=sin(l),sa=sin(doMes(mesAntes(mes)));return{total:l.length,s,sa,bairros:bairros.slice(0,8),turnos,pontos,blitz}}
 const FICHA_RURAL=F1.find(d=>d[0]==='bairro')[2][1][1];
 function Indicadores({r}){const max=r.bairros[0]?.[1]||1;let ac=0;const p=r.sa?Math.round((r.s-r.sa)/r.sa*100):null;
- return html`<div className="space-y-3">
+ return html`<div className="ind space-y-3">
  <div className="grid grid-cols-2 gap-3"><div className=${CAIXA}><p className="text-sm font-bold">Sinistros no Mês</p><p className="text-5xl font-extrabold">${r.s}</p>
    <p className="text-sm font-bold" style=${{color:p===null||p===0?'#475569':p<0?'#15803d':'#b91c1c'}}>${p===null?'Sem base: 0 no mês anterior':(p>0?'▲ +':p<0?'▼ ':'')+p+'% vs. mês anterior'}</p></div>
   <div className=${CAIXA}><p className="text-sm font-bold">Ocorrências</p><p className="text-5xl font-extrabold">${r.total}</p><p className="text-sm">relatórios no mês</p></div></div>
@@ -387,8 +388,13 @@ function Indicadores({r}){const max=r.bairros[0]?.[1]||1;let ac=0;const p=r.sa?M
   <div>${r.turnos.map(([n,q],i)=>html`<p key=${n} className="text-sm"><span className="inline-block w-3 h-3 rounded-sm mr-2" style=${{background:TURNOS[i][3]}}></span>${n}: <b className="text-lg">${q}</b></p>`)}</div></div></div>
  <div className=${CAIXA}><h3 className="font-extrabold mb-2">Ranking de Pontos Críticos</h3>${r.pontos.length?r.pontos.map(([n,q],i)=>html`<div key=${i} className="flex justify-between gap-3 py-1 border-b border-slate-100"><span className="text-sm break-words">${i+1}º ${n}</span><b className="text-lg">${q}</b></div>`):html`<p className="text-sm">Nenhum local informado.</p>`}</div>
  <div className=${CAIXA}><h3 className="font-extrabold mb-1">Sugestão de Blitz</h3><p className="text-lg font-bold">${r.blitz}</p></div></div>`}
-function Gestao(){const CH='rfgcm-gestao',hoje=new Date().toLocaleDateString('sv').slice(0,7);
- const[mes,setMes]=useState(hoje),[base,setBase]=useState(()=>ler(CH,null)),[aviso,setAviso]=useState('Carregando...'),[doc,setDoc]=useState(false);
+function Gestao({u}){const CH='rfgcm-gestao',hoje=new Date().toLocaleDateString('sv').slice(0,7);
+ const[mes,setMes]=useState(hoje),[base,setBase]=useState(()=>ler(CH,null)),[aviso,setAviso]=useState('Carregando...'),[doc,setDoc]=useState(null),[hist,setHist]=useState(null),[erroH,setErroH]=useState(''),[salvo,setSalvo]=useState('');
+ const listar=async()=>{try{setHist(await(await api('relatorios_gestao?select=*&order=criado_em.desc&limit=200')).json());setErroH('')}catch(e){setErroH(motivo(e)+' Não foi possível carregar o histórico.')}};
+ useEffect(()=>{listar()},[]);
+ const guardar=async d=>{setSalvo('Salvando no histórico...');
+  try{await api('relatorios_gestao',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({mes:d.mes,emitido_por:d.por,dados:{r:d.r,atualizado:d.atualizado}})});setSalvo('Salvo no histórico.');listar()}
+  catch(e){setSalvo('NÃO foi salvo no histórico. '+motivo(e))}};
  useEffect(()=>{(async()=>{try{const regs=[];for(let o=0;;o+=1000){const l=await(await api('relatorios?select=criado_em,f:dados->s->f&order=criado_em.desc&limit=1000&offset='+o)).json();
     l.forEach(x=>{const f=x.f||{};regs.push({d:f.data||new Date(x.criado_em).toLocaleString('sv').slice(0,16).replace(' ','T'),n:natDe(f),b:f.bairro||'',l:f.local||''})});if(l.length<1000)break}
    const b={em:Date.now(),regs};gravar(CH,b);setBase(b);setAviso('')}catch(e){setAviso(motivo(e)+' Mostrando os últimos dados salvos, se houver.')}})()},[]);
@@ -398,12 +404,15 @@ function Gestao(){const CH='rfgcm-gestao',hoje=new Date().toLocaleDateString('sv
  return html`<div className="space-y-3"><select className="in" aria-label="Mês de referência" value=${mes} onChange=${e=>setMes(e.target.value)}>${meses.map(m=>html`<option key=${m} value=${m}>${nomeMes(m)}</option>`)}</select>
   <p className="text-xs">${aviso} Atualizado em ${new Date(base.em).toLocaleString('pt-BR')}.${mes===hoje?' Mês em andamento, comparado ao mês anterior inteiro.':''}</p>
   <${Indicadores} r=${r}/>
-  <button className="w-full min-h-[60px] rounded-2xl font-extrabold text-lg bg-[#c9a227] text-[#0f2a4a]" onClick=${()=>setDoc(true)}>Gerar Relatório de Gestão</button>
+  <button className="w-full min-h-[60px] rounded-2xl font-extrabold text-lg bg-[#c9a227] text-[#0f2a4a]" onClick=${()=>{const d={mes,r,atualizado:base.em,em:Date.now(),por:u.nome===u.mat?u.mat:u.nome+' - '+u.mat};setDoc(d);guardar(d)}}>Gerar Relatório de Gestão</button>
+  <div className=${CAIXA}><h3 className="font-extrabold mb-2">Relatórios de Gestão Gerados</h3>${erroH&&html`<p className="text-sm font-bold text-red-700">${erroH}</p>`}
+   ${hist===null?!erroH&&html`<p className="text-sm">Carregando...</p>`:hist.length?hist.map(x=>html`<button key=${x.id} className="w-full text-left py-2 min-h-[52px] border-b border-slate-100" onClick=${()=>{setSalvo('');setDoc({mes:x.mes,em:x.criado_em,por:x.emitido_por,r:x.dados.r,atualizado:x.dados.atualizado})}}><b className="capitalize">${nomeMes(x.mes)}</b><span className="block text-xs">Emitido em ${new Date(x.criado_em).toLocaleString('pt-BR')}</span></button>`):html`<p className="text-sm">Nenhum relatório de gestão salvo.</p>`}</div>
   ${doc&&ReactDOM.createPortal(html`<div id="doc-gestao" className="fixed inset-0 z-40 overflow-auto bg-white p-4"><div className="max-w-xl mx-auto">
-   <div className="nop grid grid-cols-2 gap-2 mb-4" style=${{paddingTop:'env(safe-area-inset-top,0px)'}}><button className=${AZUL} onClick=${()=>window.print()}>Imprimir / Salvar PDF</button><button className=${MINI} onClick=${()=>setDoc(false)}>Fechar</button></div>
+   <div className="nop grid grid-cols-2 gap-2 mb-4" style=${{paddingTop:'env(safe-area-inset-top,0px)'}}><button className=${AZUL} onClick=${()=>window.print()}>Imprimir / Salvar PDF</button><button className=${MINI} onClick=${()=>setDoc(null)}>Fechar</button></div>
+   ${salvo&&html`<div className="nop mb-3 text-sm font-bold">${salvo}${salvo.startsWith('NÃO')&&html` <button className=${MINI} onClick=${()=>guardar(doc)}>Tentar salvar de novo</button>`}</div>`}
    <div className="flex items-center justify-between gap-3 border-b-4 border-[#0f2a4a] pb-2 mb-3"><img src=${br.pref.src} alt="Brasão da Prefeitura" className="w-16 h-16 object-contain"/><p className="text-center text-xs font-bold">PREFEITURA MUNICIPAL DE CRATEÚS<br/>SECRETARIA MUNICIPAL DE SEGURANÇA PÚBLICA<br/>GUARDA CIVIL MUNICIPAL DE CRATEÚS - CE</p><img src=${br.gcm.src} alt="Brasão da Guarda" className="w-16 h-16 object-contain"/></div>
-   <h1 className="text-center text-xl font-extrabold">Relatório de Gestão Operacional</h1><p className="text-center text-sm mb-3">Mês de referência: ${nomeMes(mes)} · Emitido em ${new Date().toLocaleString('pt-BR')}</p>
-   <${Indicadores} r=${r}/><p className="text-xs mt-3">Base: relatórios enviados ao servidor, atualizados em ${new Date(base.em).toLocaleString('pt-BR')}.</p>
+   <h1 className="text-center text-xl font-extrabold">Relatório de Gestão Operacional</h1><p className="text-center text-sm mb-3">Mês de referência: ${nomeMes(doc.mes)} · Emitido em ${new Date(doc.em).toLocaleString('pt-BR')} por ${doc.por}</p>
+   <${Indicadores} r=${doc.r}/><p className="text-xs mt-3">Base: relatórios enviados ao servidor, atualizados em ${new Date(doc.atualizado).toLocaleString('pt-BR')}.</p>
    <p className="text-center mt-12">______________________________<br/>Comandante da Guarda Civil Municipal</p></div></div>`,document.body)}</div>`}
 function Painel({u,modo,voltar}){const cmd=modo==='painel',br=PADRAO;
  const[aba,setAba]=useState('rel'),[q,setQ]=useState(''),[data,setData]=useState(''),[ver,setVer]=useState(null),[us,setUs]=useState({}),[sol,setSol]=useState([]),[msg,setMsg]=useState(''),[n,setN]=useState({perfil:'Agente'});
@@ -448,7 +457,7 @@ function Painel({u,modo,voltar}){const cmd=modo==='painel',br=PADRAO;
     ${podeApagar&&(del===r.id?html`<div className="flex flex-wrap items-center gap-2 mt-2"><b className="text-sm w-full">Apagar este relatório? Não dá para desfazer.</b><button className=${MINI+' bg-red-700 text-white'} onClick=${()=>apagar(r.id)}>Apagar</button><button className=${MINI} onClick=${()=>setDel(null)}>Cancelar</button></div>`:html`<div className="text-right"><button aria-label="Apagar relatório" className="w-11 h-11 rounded-full bg-red-50 text-xl" onClick=${()=>setDel(r.id)}>🗑️</button></div>`)}</div>`):html`<p className="text-center text-sm">Nenhum relatório encontrado.</p>`}</div>`}
   ${aba==='ag'&&html`<${Agentes} ags=${ags} recarregar=${carregarBase} pode=${pode} redefinida=${redefinida}/>`}
   ${aba==='log'&&html`<${Registro}/>`}
-  ${aba==='gest'&&html`<${Gestao}/>`}
+  ${aba==='gest'&&html`<${Gestao} u=${u}/>`}
   ${aba==='sol'&&html`<div className="space-y-2"><button className=${MINI+' bg-white w-full'} onClick=${carregarBase}>Atualizar solicitações</button>${sol.length?sol.map(x=>html`<div key=${x.id} className=${card}><b>${ags.find(a=>a.matricula===x.matricula)?.nome_guerra||x.matricula}</b> · ${x.matricula}<div className="text-xs mb-2">${new Date(x.criado_em).toLocaleString('pt-BR')}</div><${Redefinir} m=${x.matricula} ok=${redefinida} aberto=${true}/></div>`):html`<p className="text-center text-sm">Nenhuma solicitação.</p>`}</div>`}
   </div>`}</div>`}
 
