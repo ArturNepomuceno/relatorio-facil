@@ -26,6 +26,7 @@ body{background:#e9edf3;color:#0f2a4a}
 .in:focus,button:focus-visible{outline:3px solid #c9a227;outline-offset:1px}
 .bad{border-color:#b91c1c;background:#fef2f2}
 section{scroll-margin-top:calc(132px + env(safe-area-inset-top,0px))}
+@media print{body>*:not(#doc-gestao){display:none!important}#doc-gestao{position:static!important;overflow:visible!important}#doc-gestao .nop{display:none!important}#doc-gestao *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#doc-gestao .shadow-sm{break-inside:avoid}body{background:#fff!important}}
 </style>
 </head>
 <body>
@@ -34,8 +35,8 @@ section{scroll-margin-top:calc(132px + env(safe-area-inset-top,0px))}
 const html=htm.bind(React.createElement),{useState,useEffect}=React,KEY='rfgcm-rascunho';
 const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const F1=[['base','EQUIPE / BASE / INSPETORIA'],['data','DATA/HORA','datetime-local'],['numero','Nº DO RELATÓRIO GCM'],['bo','BOLETIM DE OCORRÊNCIA (SE HOUVER)'],
-['orgao','ÓRGÃO ACIONADO',['Nenhum','Polícia Militar','Polícia Civil','SAMU','Corpo de Bombeiros','Conselho Tutelar','Outro']],['local','LOCAL/BAIRRO'],
-['natureza','NATUREZA',['Perturbação do Sossego','Dano ao Patrimônio Público','Invasão de Prédio Público','Fiscalização de Trânsito','Apoio a Evento','Abordagem Preventiva','Patrulhamento Preventivo','Pessoa em Situação de Rua','Animal Solto em Via Pública','Apoio à PM/PC','Outro']],['relator','AGENTE RELATOR / MATRÍCULA']];
+['orgao','ÓRGÃO ACIONADO',['Nenhum','Polícia Militar','Polícia Civil','SAMU','Corpo de Bombeiros','Conselho Tutelar','Outro']],['bairro','BAIRRO *',[['Urbana','Altamira,Boa Vista,Bom Retiro,Cajás,Campo Velho,Campos Belos,Centro,Cidade 2000,Cidade Nova,Fátima I,Fátima II,Ipase,José Rosa,Maratoan,Morada dos Ventos,Patriarcas,Planalto,Ponte Preta,Príncipe Imperial,Santa Luzia,São José,São Vicente,Venâncios'.split(',')],['Rural/Distrito','Assis,Curral Velho,Ibiapaba,Irapuã,Lagoa das Pedras,Montenebo,Oiticica,Poti,Realejo,Santana,Santo Antônio,Tucuns'.split(',')]]],['local','LOCAL/BAIRRO'],
+['natureza','NATUREZA',['Perturbação do Sossego','Dano ao Patrimônio Público','Invasão de Prédio Público','Fiscalização de Trânsito','Sinistro de Trânsito','Colisão','Atropelamento','Apoio a Evento','Abordagem Preventiva','Patrulhamento Preventivo','Pessoa em Situação de Rua','Animal Solto em Via Pública','Apoio à PM/PC','Outro']],['relator','AGENTE RELATOR / MATRÍCULA']];
 const EQ=[['viatura','VIATURA / PREFIXO *'],['chefe','CHEFE DE EQUIPE *'],['motorista','MOTORISTA'],['ag1','AGENTE 01'],['ag2','AGENTE 02']];
 const PES=[['nome','NOME'],['apelido','APELIDO'],['nasc','DATA DE NASCIMENTO','date'],['mae','MÃE'],['end','BAIRRO/CIDADE'],['tel','TELEFONE','tel'],['civil','ESTADO CIVIL',['Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)','Não informado']],['prof','PROFISSÃO'],['natural','NATURALIDADE','text','Cidade/UF']];
 const TES=[['nome','NOME'],['tel','TELEFONE','tel'],['end','BAIRRO/CIDADE']];
@@ -125,7 +126,7 @@ function pdf(s,br){
 function Campo({def:[k,r,t,ph],v,set,erro}){
  const p={className:'in'+(erro?' bad':''),value:v||'',onChange:e=>set(k,e.target.value)};
  return html`<label className="block mb-3"><span className="block text-xs font-bold mb-1">${r}</span>
- ${Array.isArray(t)?html`<select ...${p}><option value="">Selecione</option>${t.map(o=>html`<option key=${o}>${o}</option>`)}</select>`
+ ${Array.isArray(t)?html`<select ...${p}><option value="">Selecione</option>${t.map(o=>Array.isArray(o)?html`<optgroup key=${o[0]} label=${o[0]}>${o[1].map(n=>html`<option key=${n}>${n}</option>`)}</optgroup>`:html`<option key=${o}>${o}</option>`)}</select>`
  :html`<input ...${p} type=${t||'text'} placeholder=${ph||''} min=${t==='number'?0:undefined} inputMode=${t==='number'?'numeric':undefined}/>`}</label>`}
 const Card=({id,t,children})=>html`<section id=${id} className="bg-white rounded-2xl p-4 shadow-sm border-t-4 border-[#c9a227]"><h2 className="font-extrabold text-lg mb-3">${id} - ${t}</h2>${children}</section>`;
 
@@ -144,7 +145,7 @@ function App({u,sair,ir}){
   </div>`)}
   ${s[key].length<max&&html`<button className="w-full min-h-[54px] rounded-xl border-2 border-dashed border-[#c9a227] font-bold" onClick=${()=>up({[key]:[...s[key],{}]})}>+ Adicionar ${nome}</button>`}</div>`;
  const validar=()=>{setT(true);
-  const falta=s.f.natureza==='Outro'&&!(s.f.natOutra||'').trim()?['F1','Descreva a natureza.']:s.equipes.some(e=>!(e.viatura||'').trim()||!(e.chefe||'').trim())?['F2','Preencha viatura e chefe de equipe.']:!s.f.desfecho?['F6','Selecione o desfecho.']:!s.ok?['F7','Marque a declaração.']:null;
+  const falta=!s.f.bairro?['F1','Selecione o bairro.']:s.f.natureza==='Outro'&&!(s.f.natOutra||'').trim()?['F1','Descreva a natureza.']:s.equipes.some(e=>!(e.viatura||'').trim()||!(e.chefe||'').trim())?['F2','Preencha viatura e chefe de equipe.']:!s.f.desfecho?['F6','Selecione o desfecho.']:!s.ok?['F7','Marque a declaração.']:null;
   if(falta){setMsg(falta[1]);document.getElementById(falta[0]).scrollIntoView({behavior:'smooth'});return false}return true};
  const salvar=async()=>{const uid=s.uid||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),d={...s,uid,f:{...s.f}};
   const ok=registrar(d,u);up({uid});setMsg('Salvando...');
@@ -170,7 +171,7 @@ function App({u,sair,ir}){
    ${ler(FK,[]).some(x=>x.mat===u.mat)&&html`<div className="mt-2 text-sm font-bold text-red-700">Há relatório aguardando envio. <button className=${MINI} onClick=${()=>situacao(u).then(setMsg)}>Enviar agora</button></div>`}</div>
   <p className="text-xs text-center text-slate-600">${salvo?'Rascunho salvo neste aparelho.':'Este navegador não está salvando o rascunho.'}</p>
   <${Card} id="F1" t="Dados e equipes">${F1.map(d=>d[0]==='numero'?html`<label key="numero" className="block mb-3"><span className="block text-xs font-bold mb-1">${d[1]}</span><input className="in" style=${{background:'#f1f5f9'}} readOnly value=${s.f.numero||''} placeholder="Gerado automaticamente ao salvar"/>${s.uid&&html`<span className="block text-xs mt-1 font-bold">Este relatório já foi salvo ou está na fila: enviar de novo atualiza o mesmo registro. Para outra ocorrência, toque em Limpar formulário.</span>`}</label>`
-   :html`<div key=${d[0]}><${Campo} def=${d} v=${s.f[d[0]]} set=${setF}/>${d[0]==='natureza'&&s.f.natureza==='Outro'&&html`<${Campo} def=${['natOutra','Descreva a natureza *']} v=${s.f.natOutra} set=${setF} erro=${tentou&&!(s.f.natOutra||'').trim()}/>`}</div>`)}<//>
+   :html`<div key=${d[0]}><${Campo} def=${d} v=${s.f[d[0]]} set=${setF} erro=${d[0]==='bairro'&&tentou&&!s.f.bairro}/>${d[0]==='natureza'&&s.f.natureza==='Outro'&&html`<${Campo} def=${['natOutra','Descreva a natureza *']} v=${s.f.natOutra} set=${setF} erro=${tentou&&!(s.f.natOutra||'').trim()}/>`}</div>`)}<//>
   <${Card} id="F2" t="Composição da equipe">${lista('equipes','Equipe',EQ,1,3)}<//>
   <${Card} id="F3" t="Envolvidos">
    <h3 className="rounded-lg px-3 py-2 mb-3 font-extrabold bg-red-50 text-red-700">F3A - AUTOR / CONDUZIDO</h3>${lista('aut','Autor',PES,0,Infinity)}
@@ -361,6 +362,49 @@ function Registro(){const[q,setQ]=useState(''),[l,setL]=useState(null),[erro,set
  useEffect(()=>{buscar()},[q]);
  return html`<div className="space-y-2"><input className="in" inputMode="numeric" aria-label="Buscar por matrícula" placeholder="Buscar por matrícula" value=${q} onChange=${e=>setQ(e.target.value)}/><p className="text-sm font-bold text-red-700">${erro}</p>
   ${l===null?html`<p>Carregando...</p>`:l.length?l.map(x=>html`<div key=${x.id} className="bg-white rounded-2xl p-3 shadow-sm text-sm break-words"><b>${x.quem}</b> ${x.acao} · <b>${x.alvo}</b>${x.detalhe?' · '+x.detalhe:''}<div className="text-xs">${new Date(x.quando).toLocaleString('pt-BR')}</div></div>`):html`<p className="text-center text-sm">Nenhum registro.</p>`}</div>`}
+const CAIXA='bg-white rounded-2xl p-4 shadow-sm border-t-4 border-[#c9a227]',SEM='Sem bairro informado';
+const TURNOS=[['Manhã (6h-12h)',6,'da manhã','#c9a227'],['Tarde (12h-18h)',12,'da tarde','#0f2a4a'],['Noite (18h-0h)',18,'da noite','#64748b'],['Madrugada (0h-6h)',0,'da madrugada','#93b4e0']];
+const limpa=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const mesAntes=m=>{const[a,n]=m.split('-').map(Number);return n===1?(a-1)+'-12':a+'-'+String(n-1).padStart(2,'0')};
+const nomeMes=m=>new Date(m+'-15T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+const contar=(l,chave,rot)=>{const o={};l.forEach(r=>{const k=chave(r);if(k)(o[k]=o[k]||[rot(r),0])[1]++});return Object.values(o).sort((a,b)=>b[1]-a[1])};
+function resumir(regs,mes){const doMes=m=>regs.filter(r=>r.d.slice(0,7)===m),l=doMes(mes),sin=x=>x.filter(r=>/sinistro|acidente|colis|atropel/.test(limpa(r.n))).length;
+ const bairros=contar(l,r=>r.b||SEM,r=>r.b||SEM),turnos=TURNOS.map(([n,ini])=>[n,l.filter(r=>{const h=parseInt(r.d.slice(11,13),10);return h>=ini&&h<ini+6}).length]);
+ const pontos=contar(l,r=>limpa(r.l)&&limpa(r.l)+'|'+r.b,r=>r.l.trim()+(r.b?' ('+r.b+')':'')).slice(0,5);
+ const com=bairros.filter(x=>x[0]!==SEM),topo=com.filter(x=>x[1]===com[0][1]).map(x=>x[0]),mt=Math.max(...turnos.map(x=>x[1]));
+ const onde=b=>b==='Centro'?'no Centro':(FICHA_RURAL.includes(b)?'na localidade de ':'no bairro ')+b;
+ const blitz=topo.length&&mt?'Priorizar blitz '+topo.map(onde).join(' ou ')+', no turno '+TURNOS.filter((t,i)=>turnos[i][1]===mt).map(t=>t[2]).join(' ou ')+'.':'Ainda não há dados suficientes para sugerir uma blitz.';
+ const s=sin(l),sa=sin(doMes(mesAntes(mes)));return{total:l.length,s,sa,bairros:bairros.slice(0,8),turnos,pontos,blitz}}
+const FICHA_RURAL=F1.find(d=>d[0]==='bairro')[2][1][1];
+function Indicadores({r}){const max=r.bairros[0]?.[1]||1;let ac=0;const p=r.sa?Math.round((r.s-r.sa)/r.sa*100):null;
+ return html`<div className="space-y-3">
+ <div className="grid grid-cols-2 gap-3"><div className=${CAIXA}><p className="text-sm font-bold">Sinistros no Mês</p><p className="text-5xl font-extrabold">${r.s}</p>
+   <p className="text-sm font-bold" style=${{color:p===null||p===0?'#475569':p<0?'#15803d':'#b91c1c'}}>${p===null?'Sem base: 0 no mês anterior':(p>0?'▲ +':p<0?'▼ ':'')+p+'% vs. mês anterior'}</p></div>
+  <div className=${CAIXA}><p className="text-sm font-bold">Ocorrências</p><p className="text-5xl font-extrabold">${r.total}</p><p className="text-sm">relatórios no mês</p></div></div>
+ <div className=${CAIXA}><h3 className="font-extrabold mb-2">Ocorrências por Bairro</h3>${r.bairros.length?r.bairros.map(([n,q])=>html`<div key=${n} className="mb-2"><div className="flex justify-between gap-2 text-sm font-bold"><span>${n}</span><span className="text-lg">${q}</span></div><div className="h-3 rounded-full bg-slate-200"><div className="h-3 rounded-full bg-[#0f2a4a]" style=${{width:q/max*100+'%'}}></div></div></div>`):html`<p className="text-sm">Sem relatórios no mês.</p>`}</div>
+ <div className=${CAIXA}><h3 className="font-extrabold mb-2">Por Turno</h3><div className="flex flex-wrap items-center justify-center gap-4">
+  <svg width="150" height="150" viewBox="0 0 42 42" role="img" aria-label="Ocorrências por turno"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#e2e8f0" strokeWidth="7"/>${r.turnos.map(([n,q],i)=>{const v=r.total?q/r.total*100:0,ini=ac;ac+=v;return v>0&&html`<circle key=${n} cx="21" cy="21" r="15.915" fill="none" stroke=${TURNOS[i][3]} strokeWidth="7" strokeDasharray=${v+' '+(100-v)} strokeDashoffset=${25-ini}/>`})}<text x="21" y="24" textAnchor="middle" fontSize="8" fontWeight="bold" fill="#0f2a4a">${r.total}</text></svg>
+  <div>${r.turnos.map(([n,q],i)=>html`<p key=${n} className="text-sm"><span className="inline-block w-3 h-3 rounded-sm mr-2" style=${{background:TURNOS[i][3]}}></span>${n}: <b className="text-lg">${q}</b></p>`)}</div></div></div>
+ <div className=${CAIXA}><h3 className="font-extrabold mb-2">Ranking de Pontos Críticos</h3>${r.pontos.length?r.pontos.map(([n,q],i)=>html`<div key=${i} className="flex justify-between gap-3 py-1 border-b border-slate-100"><span className="text-sm break-words">${i+1}º ${n}</span><b className="text-lg">${q}</b></div>`):html`<p className="text-sm">Nenhum local informado.</p>`}</div>
+ <div className=${CAIXA}><h3 className="font-extrabold mb-1">Sugestão de Blitz</h3><p className="text-lg font-bold">${r.blitz}</p></div></div>`}
+function Gestao(){const CH='rfgcm-gestao',hoje=new Date().toLocaleDateString('sv').slice(0,7);
+ const[mes,setMes]=useState(hoje),[base,setBase]=useState(()=>ler(CH,null)),[aviso,setAviso]=useState('Carregando...'),[doc,setDoc]=useState(false);
+ useEffect(()=>{(async()=>{try{const regs=[];for(let o=0;;o+=1000){const l=await(await api('relatorios?select=criado_em,f:dados->s->f&order=criado_em.desc&limit=1000&offset='+o)).json();
+    l.forEach(x=>{const f=x.f||{};regs.push({d:f.data||new Date(x.criado_em).toLocaleString('sv').slice(0,16).replace(' ','T'),n:natDe(f),b:f.bairro||'',l:f.local||''})});if(l.length<1000)break}
+   const b={em:Date.now(),regs};gravar(CH,b);setBase(b);setAviso('')}catch(e){setAviso(motivo(e)+' Mostrando os últimos dados salvos, se houver.')}})()},[]);
+ const meses=[hoje];while(meses.length<24)meses.push(mesAntes(meses[meses.length-1]));
+ if(!base)return html`<p className="font-bold">${aviso}</p>`;
+ const r=resumir(base.regs,mes),br=PADRAO;
+ return html`<div className="space-y-3"><select className="in" aria-label="Mês de referência" value=${mes} onChange=${e=>setMes(e.target.value)}>${meses.map(m=>html`<option key=${m} value=${m}>${nomeMes(m)}</option>`)}</select>
+  <p className="text-xs">${aviso} Atualizado em ${new Date(base.em).toLocaleString('pt-BR')}.${mes===hoje?' Mês em andamento, comparado ao mês anterior inteiro.':''}</p>
+  <${Indicadores} r=${r}/>
+  <button className="w-full min-h-[60px] rounded-2xl font-extrabold text-lg bg-[#c9a227] text-[#0f2a4a]" onClick=${()=>setDoc(true)}>Gerar Relatório de Gestão</button>
+  ${doc&&ReactDOM.createPortal(html`<div id="doc-gestao" className="fixed inset-0 z-40 overflow-auto bg-white p-4"><div className="max-w-xl mx-auto">
+   <div className="nop grid grid-cols-2 gap-2 mb-4" style=${{paddingTop:'env(safe-area-inset-top,0px)'}}><button className=${AZUL} onClick=${()=>window.print()}>Imprimir / Salvar PDF</button><button className=${MINI} onClick=${()=>setDoc(false)}>Fechar</button></div>
+   <div className="flex items-center justify-between gap-3 border-b-4 border-[#0f2a4a] pb-2 mb-3"><img src=${br.pref.src} alt="Brasão da Prefeitura" className="w-16 h-16 object-contain"/><p className="text-center text-xs font-bold">PREFEITURA MUNICIPAL DE CRATEÚS<br/>SECRETARIA MUNICIPAL DE SEGURANÇA PÚBLICA<br/>GUARDA CIVIL MUNICIPAL DE CRATEÚS - CE</p><img src=${br.gcm.src} alt="Brasão da Guarda" className="w-16 h-16 object-contain"/></div>
+   <h1 className="text-center text-xl font-extrabold">Relatório de Gestão Operacional</h1><p className="text-center text-sm mb-3">Mês de referência: ${nomeMes(mes)} · Emitido em ${new Date().toLocaleString('pt-BR')}</p>
+   <${Indicadores} r=${r}/><p className="text-xs mt-3">Base: relatórios enviados ao servidor, atualizados em ${new Date(base.em).toLocaleString('pt-BR')}.</p>
+   <p className="text-center mt-12">______________________________<br/>Comandante da Guarda Civil Municipal</p></div></div>`,document.body)}</div>`}
 function Painel({u,modo,voltar}){const cmd=modo==='painel',br=PADRAO;
  const[aba,setAba]=useState('rel'),[q,setQ]=useState(''),[data,setData]=useState(''),[ver,setVer]=useState(null),[us,setUs]=useState({}),[sol,setSol]=useState([]),[msg,setMsg]=useState(''),[n,setN]=useState({perfil:'Agente'});
  useEffect(()=>{usuarios().then(setUs)},[]);
@@ -398,12 +442,13 @@ function Painel({u,modo,voltar}){const cmd=modo==='painel',br=PADRAO;
   ${ver?html`<div className=${card}><pre className="whitespace-pre-wrap break-words text-sm font-sans mb-3">${ver.texto}</pre><div className="space-y-2"><button className=${AZUL} onClick=${async()=>setMsg(await baixar(ver.s,br))}>BAIXAR PDF</button><button className=${AZUL} onClick=${()=>setMsg(enviar(ver.texto))}>REENVIAR NO WHATSAPP</button>${ver.mat===u.mat&&ver.s&&html`<button className=${AZUL} onClick=${()=>{if(editar!==ver.id){setEditar(ver.id);return setMsg('Editar substitui o rascunho atual. Toque em confirmar para continuar.')}
    gravar('rfgcm-num-'+ver.s.uid,ver.numero);if(gravar(KEY+'-'+u.mat,{...ver.s,ok:false}))voltar();else setMsg('Não foi possível abrir para edição.')}}>${editar===ver.id?'CONFIRMAR EDIÇÃO':'EDITAR'}</button>`}</div></div>`:html`<div className="space-y-3">
   ${cmd&&html`<div className="grid grid-cols-2 gap-2">${[['Relatórios Hoje',todos.filter(r=>dia(r.quando)===hoje).length],['Relatórios no Mês',todos.filter(r=>dia(r.quando).slice(0,7)===hoje.slice(0,7)).length],['Agentes Cadastrados',ags.length],['Solicitações de Senha',sol.length]].map(([r,v])=>html`<div key=${r} className=${card+' border-t-4 border-[#c9a227]'}><b className="text-2xl">${v}</b><div className="text-xs font-bold">${r}</div></div>`)}</div>
-  <div className="grid grid-cols-2 gap-2">${[['rel','Relatórios'],['ag','Agentes'],['sol','Solicitações'],['log','Registro']].map(([k,r])=>html`<button key=${k} className=${MINI+(aba===k?' bg-[#0f2a4a] text-white':' bg-white')} onClick=${()=>{setAba(k);setMsg('')}}>${r}</button>`)}</div>`}
+  <div className="grid grid-cols-2 gap-2">${[['rel','Relatórios'],['ag','Agentes'],['sol','Solicitações'],['log','Registro'],['gest','Gestão Operacional']].map(([k,r])=>html`<button key=${k} className=${MINI+(k==='gest'?' col-span-2':'')+(aba===k?' bg-[#0f2a4a] text-white':' bg-white')} onClick=${()=>{setAba(k);setMsg('')}}>${r}</button>`)}</div>`}
   ${aba==='rel'&&html`<div className="space-y-2">${erro&&html`<p role="alert" className="text-sm font-bold text-red-700">${erro}</p>`}<button className=${MINI+' bg-white w-full'} onClick=${buscar}>${rem===null?'Carregando...':'Atualizar lista'}</button><input className="in" aria-label="Buscar" placeholder="Natureza, local, agente ou nº" value=${q} onChange=${e=>setQ(e.target.value)}/><input className="in" type="date" aria-label="Data" value=${data} onChange=${e=>setData(e.target.value)}/>
    ${lista.length?lista.map(r=>html`<div key=${r.id} className=${card}><button className="w-full text-left" onClick=${()=>{setVer(r);setMsg('')}}><b>${r.natureza||'Natureza não informada'}</b><div className="text-sm">${r.local||'Local não informado'} · Nº ${r.numero||'-'}</div><div className="text-xs text-slate-600">${new Date(r.quando).toLocaleString('pt-BR')} · ${r.nome} (${r.mat})</div></button>
     ${podeApagar&&(del===r.id?html`<div className="flex flex-wrap items-center gap-2 mt-2"><b className="text-sm w-full">Apagar este relatório? Não dá para desfazer.</b><button className=${MINI+' bg-red-700 text-white'} onClick=${()=>apagar(r.id)}>Apagar</button><button className=${MINI} onClick=${()=>setDel(null)}>Cancelar</button></div>`:html`<div className="text-right"><button aria-label="Apagar relatório" className="w-11 h-11 rounded-full bg-red-50 text-xl" onClick=${()=>setDel(r.id)}>🗑️</button></div>`)}</div>`):html`<p className="text-center text-sm">Nenhum relatório encontrado.</p>`}</div>`}
   ${aba==='ag'&&html`<${Agentes} ags=${ags} recarregar=${carregarBase} pode=${pode} redefinida=${redefinida}/>`}
   ${aba==='log'&&html`<${Registro}/>`}
+  ${aba==='gest'&&html`<${Gestao}/>`}
   ${aba==='sol'&&html`<div className="space-y-2"><button className=${MINI+' bg-white w-full'} onClick=${carregarBase}>Atualizar solicitações</button>${sol.length?sol.map(x=>html`<div key=${x.id} className=${card}><b>${ags.find(a=>a.matricula===x.matricula)?.nome_guerra||x.matricula}</b> · ${x.matricula}<div className="text-xs mb-2">${new Date(x.criado_em).toLocaleString('pt-BR')}</div><${Redefinir} m=${x.matricula} ok=${redefinida} aberto=${true}/></div>`):html`<p className="text-center text-sm">Nenhuma solicitação.</p>`}</div>`}
   </div>`}</div>`}
 
