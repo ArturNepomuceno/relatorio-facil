@@ -8,36 +8,139 @@
  <link rel="icon" type="image/png" href="brasao-fundo-azul.png">
 <link rel="apple-touch-icon" href="brasao-fundo-azul.png">
  <link rel="manifest" href="manifest.json">
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
 <meta name="claude:search" content="Formulário de relatório de ocorrência para Guarda Civil Municipal. O agente preenche dados, equipes, envolvidos, materiais e histórico, gera um PDF ou envia o texto pelo WhatsApp. Tema azul marinho e dourado, feito para celular.">
 <meta name="theme-color" content="#0f2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Relatório GCM">
-<script src="https://cdn.tailwindcss.com/3.4.17"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+// Rede de segurança separada: mostra o erro mesmo se o script principal não puder ser lido.
+window.mostrarFalha=function(t){var c=document.getElementById('falha');if(!c)return;c.textContent=t;c.style.display='block'};
+window.addEventListener('error',function(e){if(e.message&&e.message!=='Script error.')window.mostrarFalha('Erro no aplicativo: '+e.message+' (linha '+(e.lineno||'?')+'). Recarregue a página.')});
+window.addEventListener('unhandledrejection',function(e){window.mostrarFalha('Erro inesperado: '+((e.reason&&e.reason.message)||e.reason||'desconhecido'))});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
+*,:before,:after{box-sizing:border-box;border:0 solid #e5e7eb}html{-webkit-text-size-adjust:100%;line-height:1.5;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}body,h1,h2,h3,p,pre{margin:0}h1,h2,h3{font-size:inherit;font-weight:inherit}b{font-weight:bolder}button,input,select,textarea{font:inherit;color:inherit;margin:0;padding:0;letter-spacing:inherit}button{background:transparent;cursor:pointer;text-transform:none}button:disabled{cursor:default;opacity:.6}textarea{resize:vertical}img,svg{display:block;vertical-align:middle;max-width:100%}img{height:auto}pre{font-size:1em}[hidden]{display:none!important}
+.border{border-width:1px}.border-2{border-width:2px}.p-0\.5{padding:2px}.p-1{padding:4px}.p-2{padding:8px}.p-3{padding:12px}.p-4{padding:16px}.p-5{padding:20px}.p-6{padding:24px}.rounded-2xl{border-radius:16px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:8px}.rounded-sm{border-radius:2px}.rounded-xl{border-radius:12px}.border-b{border-bottom-width:1px}.border-b-4{border-bottom-width:4px}.border-t-4{border-top-width:4px}.mx-auto{margin-left:auto;margin-right:auto}.my-2{margin-top:8px;margin-bottom:8px}.my-3{margin-top:12px;margin-bottom:12px}.px-2{padding-left:8px;padding-right:8px}.px-3{padding-left:12px;padding-right:12px}.px-4{padding-left:16px;padding-right:16px}.py-0\.5{padding-top:2px;padding-bottom:2px}.py-1{padding-top:4px;padding-bottom:4px}.py-2{padding-top:8px;padding-bottom:8px}.text-2xl{font-size:24px;line-height:32px}.text-5xl{font-size:48px;line-height:1}.text-lg{font-size:18px;line-height:28px}.text-sm{font-size:14px;line-height:20px}.text-xl{font-size:20px;line-height:28px}.text-xs{font-size:12px;line-height:16px}.accent-\[\#0f2a4a\]{accent-color:#0f2a4a}.bg-\[\#0f2a4a\]{background-color:#0f2a4a}.bg-\[\#12703d\]{background-color:#12703d}.bg-\[\#c9a227\]{background-color:#c9a227}.bg-green-50{background-color:#f0fdf4}.bg-red-50{background-color:#fef2f2}.bg-red-700{background-color:#b91c1c}.bg-slate-100{background-color:#f1f5f9}.bg-slate-200{background-color:#e2e8f0}.bg-white{background-color:#fff}.block{display:block}.border-\[\#0f2a4a\]{border-color:#0f2a4a}.border-\[\#c9a227\]{border-color:#c9a227}.border-dashed{border-style:dashed}.border-red-700{border-color:#b91c1c}.border-slate-100{border-color:#f1f5f9}.border-slate-200{border-color:#e2e8f0}.bottom-0{bottom:0px}.bottom-20{bottom:80px}.break-words{overflow-wrap:break-word}.capitalize{text-transform:capitalize}.col-span-2{grid-column:span 2/span 2}.fixed{position:fixed}.flex{display:flex}.flex-wrap{flex-wrap:wrap}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-sans{font-family:inherit}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.gap-6{gap:24px}.grid{display:grid}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.h-11{height:44px}.h-14{height:56px}.h-16{height:64px}.h-20{height:80px}.h-3{height:12px}.h-32{height:128px}.h-7{height:28px}.inline-block{display:inline-block}.inset-0{top:0;right:0;bottom:0;left:0}.inset-x-0{left:0;right:0}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.leading-tight{line-height:1.25}.left-3{left:12px}.max-h-\[60vh\]{max-height:60vh}.max-w-md{max-width:448px}.max-w-sm{max-width:384px}.max-w-xl{max-width:576px}.mb-1{margin-bottom:4px}.mb-2{margin-bottom:8px}.mb-3{margin-bottom:12px}.mb-4{margin-bottom:16px}.min-h-\[44px\]{min-height:44px}.min-h-\[48px\]{min-height:48px}.min-h-\[52px\]{min-height:52px}.min-h-\[54px\]{min-height:54px}.min-h-\[60px\]{min-height:60px}.min-h-screen{min-height:100vh}.ml-2{margin-left:8px}.mr-2{margin-right:8px}.mt-1{margin-top:4px}.mt-12{margin-top:48px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.mt-5{margin-top:20px}.object-contain{object-fit:contain}.overflow-auto{overflow:auto}.pb-2{padding-bottom:8px}.pb-24{padding-bottom:96px}.pb-3{padding-bottom:12px}.pt-3{padding-top:12px}.right-3{right:12px}.shadow-lg{box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1)}.shadow-sm{box-shadow:0 1px 2px rgba(0,0,0,.05)}.shrink-0{flex-shrink:0}.space-y-2>*+*{margin-top:8px}.space-y-3>*+*{margin-top:12px}.sticky{position:sticky}.text-\[\#0f2a4a\]{color:#0f2a4a}.text-\[\#e6c95c\]{color:#e6c95c}.text-\[\#f2d675\]{color:#f2d675}.text-center{text-align:center}.text-green-800{color:#166534}.text-left{text-align:left}.text-red-700{color:#b91c1c}.text-right{text-align:right}.text-slate-600{color:#475569}.text-white{color:#fff}.top-0{top:0px}.underline{text-decoration:underline}.w-11{width:44px}.w-16{width:64px}.w-20{width:80px}.w-3{width:12px}.w-7{width:28px}.w-full{width:100%}.whitespace-pre-wrap{white-space:pre-wrap}.z-20{z-index:20}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}
 :root{color-scheme:light;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
 body{background:#e9edf3;color:#0f2a4a}
 .in{width:100%;min-height:52px;border:1.5px solid #c5cedb;border-radius:12px;padding:12px;font-size:16px;background:#fff;color:#0f2a4a}
 .in:focus,button:focus-visible{outline:3px solid #c9a227;outline-offset:1px}
 .bad{border-color:#b91c1c;background:#fef2f2}
 section{scroll-margin-top:calc(132px + env(safe-area-inset-top,0px))}
+#falha{display:none;position:fixed;top:0;left:0;right:0;z-index:99;padding:14px;background:#b91c1c;color:#fff;font-weight:700;overflow-wrap:anywhere}
 @media print{body>*:not(#doc-gestao){display:none!important}#doc-gestao{position:static!important;overflow:visible!important}#doc-gestao .nop{display:none!important}#doc-gestao *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#doc-gestao .shadow-sm{break-inside:avoid}body{background:#fff!important}}
 @page{size:A4;margin:8mm}@media print{#doc-gestao {padding:0!important}#doc-gestao >div{max-width:none!important}#doc-gestao .ind{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}#doc-gestao .ind>*{margin:0!important}#doc-gestao .ind>:first-child{grid-column:1/-1;gap:6px}#doc-gestao .ind>:last-child{grid-column:1/-1}#doc-gestao .rounded-2xl{padding:7px 9px!important;border-radius:8px;box-shadow:none}#doc-gestao img{width:52px;height:52px}#doc-gestao svg{width:100px;height:100px}#doc-gestao h1{font-size:16px;line-height:1.2}#doc-gestao h3{font-size:12px;margin-bottom:3px}#doc-gestao p{line-height:1.3}#doc-gestao .text-5xl{font-size:26px;line-height:1.1}#doc-gestao .text-lg{font-size:12px;line-height:1.3}#doc-gestao .text-sm{font-size:10.5px;line-height:1.3}#doc-gestao .text-xs{font-size:9.5px;line-height:1.3}#doc-gestao .mb-2{margin-bottom:2px}#doc-gestao .mb-3{margin-bottom:5px}#doc-gestao .py-1{padding-top:1px;padding-bottom:1px}#doc-gestao .h-3{height:6px}#doc-gestao .mt-3{margin-top:6px}#doc-gestao .mt-12{margin-top:28px;break-inside:avoid;font-size:11px}:root,body{padding:0!important;margin:0!important}}
 </style>
 </head>
 <body>
-<div id="root"></div>
+<div id="falha" role="alert"></div>
+<div id="root"><p style="padding:20px">Carregando...</p></div>
 <script>
-const html=htm.bind(React.createElement),{useState,useEffect}=React,KEY='rfgcm-rascunho';
+// ===================== CONFIGURAÇÃO DO SUPABASE =====================
+const SUPABASE_URL = "https://pensynijatagbuewrfsv.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_AtlVAq0PUzP4_w7c6MFsNQ_EzQn9mrL";
+// Somente a chave pública. Nunca coloque aqui a service_role.
+// ====================================================================
+// ---------- Motor de telas próprio (sem React e sem build) ----------
+const VAZIO=0,TXT=1,GRUPO={},PORTAL={},SVGNS='http://www.w3.org/2000/svg';
+const h=(t,p,...c)=>({t,p:p||{},c});
+const portal=(v,alvo)=>({t:PORTAL,p:{alvo},c:[v]});
+const LIDOS=new Map();
+// lê o modelo uma vez e devolve uma função que o preenche com os valores
+function lerModelo(ps){
+ const src=[];ps.forEach((s,i)=>{if(i)src.push(i-1);src.push(s)});
+ let k=0,p=0;const raiz={f:[]},pilha=[raiz],topo=()=>pilha[pilha.length-1];
+ const erro=m=>{throw new Error('Modelo de tela inválido: '+m)};
+ const resto=()=>typeof src[k]==='string'?src[k].slice(p):'';
+ const texto=t=>{t=t.replace(/^\s*\n\s*|\s*\n\s*$/g,'');if(t)topo().f.push({x:t})};
+ const pula=()=>{const m=/^\s+/.exec(resto());if(m)p+=m[0].length};
+ const slot=()=>{if(typeof src[k]==='string'&&p>=src[k].length&&k+1<src.length&&typeof src[k+1]==='number'){const n=src[k+1];k+=2;p=0;return n}return-1};
+ for(;;){
+  const r=resto(),i=r.indexOf('<');
+  if(i<0){texto(r);p=src[k].length;const n=slot();if(n<0)break;topo().f.push({v:n});continue}
+  texto(r.slice(0,i));p+=i+1;
+  if(resto()[0]==='/'){const m=/^\/[^>]*>/.exec(resto());if(!m)erro('fechamento');p+=m[0].length;pilha.pop();if(!pilha.length)erro('fechamento sobrando');continue}
+  const no={a:[],f:[]},c=slot();
+  if(c>=0)no.c=c;else{const m=/^[a-zA-Z][\w]*/.exec(resto());if(!m)erro('nome de elemento');no.t=m[0];p+=m[0].length}
+  topo().f.push(no);
+  for(;;){pula();
+   if(resto().startsWith('/>')){p+=2;break}
+   if(resto()[0]==='>'){p++;pilha.push(no);break}
+   if(resto().startsWith('...')){p+=3;no.a.push({e:slot()});continue}
+   const m=/^[\w-]+/.exec(resto());if(!m)erro('atributo em <'+(no.t||'componente')+'>');p+=m[0].length;
+   if(resto()[0]!=='='){no.a.push({n:m[0],x:true});continue}
+   p++;const n=slot();if(n>=0){no.a.push({n:m[0],v:n});continue}
+   const q=/^"([^"]*)"/.exec(resto());if(!q)erro('valor de '+m[0]);p+=q[0].length;no.a.push({n:m[0],x:q[1]})}}
+ if(pilha.length!==1||!raiz.f.length)erro('elemento não fechado');
+ return raiz.f}
+function montarNo(n,vs){
+ if('x' in n)return n.x;if('v' in n)return vs[n.v];
+ const p={};for(const a of n.a)if('e' in a)Object.assign(p,vs[a.e]);else p[a.n]='v' in a?vs[a.v]:a.x;
+ return{t:'c' in n?vs[n.c]:n.t,p,c:n.f.map(f=>montarNo(f,vs))}}
+const html=(ps,...vs)=>{let m=LIDOS.get(ps);if(!m)LIDOS.set(ps,m=lerModelo(ps));return m.length===1?montarNo(m[0],vs):m.map(n=>montarNo(n,vs))};
+
+let ATUAL=null,POS=0,agendado=false;const FILA_TELA=new Set(),EFEITOS=[];
+function useState(ini){const c=ATUAL,i=POS++;
+ if(!c.g[i]){const g=c.g[i]={v:typeof ini==='function'?ini():ini};g.s=x=>{const n=typeof x==='function'?x(g.v):x;if(Object.is(n,g.v))return;g.v=n;if(!c.fora){c.pend=true;FILA_TELA.add(c);agendar()}}}
+ return[c.g[i].v,c.g[i].s]}
+function useEffect(fn,deps){const g=ATUAL.g[POS]||(ATUAL.g[POS]={ef:true});POS++;
+ if(!g.d||!deps||deps.some((d,i)=>!Object.is(d,g.d[i]))){g.d=deps;EFEITOS.push([ATUAL,g,fn])}}
+function agendar(){if(!agendado){agendado=true;Promise.resolve().then(atualizarTela)}}
+function atualizarTela(){agendado=false;
+ try{const l=[...FILA_TELA].sort((a,b)=>a.nv-b.nv);FILA_TELA.clear();
+  for(const c of l)if(!c.fora&&c.pend){desenhar(c);let a=c.pai;while(a&&!a.dom)a=a.pai;if(a)posicionar(a)}
+  rodarEfeitos()}
+ catch(e){window.mostrarFalha('Erro ao desenhar a tela: '+e.message+'. Recarregue a página.')}}
+function rodarEfeitos(){const l=EFEITOS.splice(0);for(const[c,g,fn]of l){if(c.fora)continue;if(g.l)g.l();const r=fn();g.l=typeof r==='function'?r:null}}
+const norma=v=>v===null||v===undefined||typeof v==='boolean'?{t:VAZIO,p:{}}:Array.isArray(v)?{t:GRUPO,p:{},c:v}:typeof v==='object'?v:{t:TXT,p:{},x:String(v)};
+function criar(v,pai,svg){const i={v,pai,nv:pai?pai.nv+1:0,f:[],svg:svg||v.t==='svg'};
+ if(v.t===TXT)i.dom=document.createTextNode(v.x);
+ else if(v.t===PORTAL){i.dom=v.p.alvo;i.portal=true;filhos(i,v.c)}
+ else if(v.t===GRUPO)filhos(i,v.c);
+ else if(typeof v.t==='function'){i.g=[];desenhar(i)}
+ else if(v.t!==VAZIO){i.dom=i.svg?document.createElementNS(SVGNS,v.t):document.createElement(v.t);atributos(i,{},v.p,true);filhos(i,v.c);valores(i)}
+ if(i.dom&&v.t!==TXT)posicionar(i);
+ return i}
+function mudar(i,v){const a=i.v;i.v=v;
+ if(v.t===TXT){if(a.x!==v.x)i.dom.data=v.x}
+ else if(typeof v.t==='function')desenhar(i);
+ else if(v.t===GRUPO)filhos(i,v.c);
+ else if(v.t!==VAZIO){if(!i.portal)atributos(i,a.p,v.p);filhos(i,v.c);if(!i.portal)valores(i);posicionar(i)}}
+function desenhar(i){const antes=[ATUAL,POS];ATUAL=i;POS=0;FILA_TELA.delete(i);i.pend=false;let r;
+ try{const c=i.v.c;r=i.v.t({...i.v.p,children:c})}finally{[ATUAL,POS]=antes}
+ filhos(i,[r])}
+function filhos(i,cs){const velhos=i.f,porChave=new Map(),usados=new Set();
+ velhos.forEach((o,n)=>{if(o.v.p.key!==undefined&&o.v.p.key!==null)porChave.set(String(o.v.p.key),o)});
+ i.f=(cs||[]).map((c,n)=>{const v=norma(c),k=v.p.key,o=k!==undefined&&k!==null?porChave.get(String(k)):velhos[n];
+  if(o&&!usados.has(o)&&o.v.t===v.t&&(o.v.p.key===undefined||o.v.p.key===null)===(k===undefined||k===null)){usados.add(o);mudar(o,v);return o}
+  return criar(v,i,i.svg)});
+ velhos.forEach(o=>{if(!usados.has(o))tirar(o,true)})}
+function tirar(i,doDom){i.fora=true;FILA_TELA.delete(i);if(i.g)i.g.forEach(g=>{if(g.l){g.l();g.l=null}});
+ const eu=i.dom&&!i.portal;if(eu&&doDom&&i.dom.parentNode)i.dom.parentNode.removeChild(i.dom);
+ i.f.forEach(f=>tirar(f,i.portal||(doDom&&!eu)))}
+function doms(i,l){for(const f of i.f){if(f.portal)continue;if(f.dom)l.push(f.dom);else doms(f,l)}return l}
+function posicionar(i){const l=doms(i,[]);
+ if(i.portal){l.forEach(d=>{if(d.parentNode!==i.dom)i.dom.appendChild(d)});return}
+ let c=i.dom.firstChild;for(const d of l){if(d===c)c=c.nextSibling;else i.dom.insertBefore(d,c)}}
+const NOMES={className:'class',strokeWidth:'stroke-width',strokeDasharray:'stroke-dasharray',strokeDashoffset:'stroke-dashoffset',textAnchor:'text-anchor',fontSize:'font-size',fontWeight:'font-weight'};
+function atributos(i,a,n,novo){const e=i.dom;
+ for(const k in {...a,...n}){if(k==='key'||k==='value'||k==='checked')continue;const v=n[k];if(!novo&&a[k]===v)continue;
+  if(k.startsWith('on')){if(novo||!(k in a)){const digita=k==='onChange'&&(i.v.t==='textarea'||(i.v.t==='input'&&n.type!=='checkbox'&&n.type!=='file'));
+    e.addEventListener(digita?'input':k.slice(2).toLowerCase(),ev=>{const f=i.v.p[k];if(f)f(ev);if(k==='onChange')Promise.resolve().then(()=>{if(!i.fora)valores(i)})})}continue}
+  if(k==='style'){const s=v||{};for(const x in {...a.style,...s})e.style[x]=s[x]===undefined?'':s[x];continue}
+  if(k==='readOnly'||k==='disabled'){e[k]=!!v;continue}
+  const nome=NOMES[k]||k;if(v===undefined||v===null||(v===false&&!k.startsWith('aria-')))e.removeAttribute(nome);else e.setAttribute(nome,v===true&&!k.startsWith('aria-')?'':v)}}
+function valores(i){const p=i.v.p,e=i.dom;if('checked' in p&&e.checked!==!!p.checked)e.checked=!!p.checked;
+ if('value' in p){if(i.v.t==='option')e.value=p.value;else if(e.type!=='file'){const v=p.value===undefined||p.value===null?'':String(p.value);if(e.value!==v)e.value=v}}}
+function iniciarTela(v,el){el.textContent='';const r={v:{t:'div',p:{}},pai:null,nv:0,f:[],dom:el};filhos(r,[v]);posicionar(r);rodarEfeitos()}
+const KEY='rfgcm-rascunho';
 const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const F1=[['base','EQUIPE / BASE / INSPETORIA'],['data','DATA/HORA','datetime-local'],['numero','Nº DO RELATÓRIO GCM'],['bo','BOLETIM DE OCORRÊNCIA (SE HOUVER)'],
 ['orgao','ÓRGÃO ACIONADO',['Nenhum','Polícia Militar','Polícia Civil','SAMU','Corpo de Bombeiros','Conselho Tutelar','Outro']],['bairro','BAIRRO *',[['Urbana','Altamira,Boa Vista,Bom Retiro,Cajás,Campo Velho,Campos Belos,Centro,Cidade 2000,Cidade Nova,Fátima I,Fátima II,Ipase,José Rosa,Maratoan,Morada dos Ventos,Patriarcas,Planalto,Ponte Preta,Príncipe Imperial,Santa Luzia,São José,São Vicente,Venâncios'.split(',')],['Rural/Distrito','Assis,Curral Velho,Ibiapaba,Irapuã,Lagoa das Pedras,Montenebo,Oiticica,Poti,Realejo,Santana,Santo Antônio,Tucuns'.split(',')]]],['local','LOCAL/BAIRRO'],
-['natureza','NATUREZA',['Perturbação do Sossego','Dano ao Patrimônio Público','Invasão de Prédio Público','Fiscalização de Trânsito','Sinistro de Trânsito','Colisão','Atropelamento','Apoio a Evento','Abordagem Preventiva','Patrulhamento Preventivo','Pessoa em Situação de Rua','Animal Solto em Via Pública','Apoio à PM/PC','Outro']],['relator','AGENTE RELATOR / MATRÍCULA']];
+['natureza','NATUREZA',['Perturbação do Sossego','Dano ao Patrimônio Público','Invasão de Prédio Público','Fiscalização de Trânsito','Sinistro de Trânsito','Colisão','Atropelamento','Apoio a Evento','Abordagem Preventiva','Patrulhamento Preventivo','Pessoa em Situação de Rua','Animal Solto em Via Pública','Apoio à PM/PC','Outro']],['relator','AGENTE RELATOR / MATRÍCULA'],['ht','HT / RÁDIO']];
 const EQ=[['viatura','VIATURA / PREFIXO *'],['chefe','CHEFE DE EQUIPE *'],['motorista','MOTORISTA'],['ag1','AGENTE 01'],['ag2','AGENTE 02']];
 const PES=[['nome','NOME'],['apelido','APELIDO'],['nasc','DATA DE NASCIMENTO','date'],['mae','MÃE'],['end','BAIRRO/CIDADE'],['tel','TELEFONE','tel'],['civil','ESTADO CIVIL',['Solteiro(a)','Casado(a)','União estável','Divorciado(a)','Viúvo(a)','Não informado']],['prof','PROFISSÃO'],['natural','NATURALIDADE','text','Cidade/UF']];
 const TES=[['nome','NOME'],['tel','TELEFONE','tel'],['end','BAIRRO/CIDADE']];
@@ -61,8 +164,11 @@ function linhaMat(o,i){
  const[p,...resto]=EXTRA[o.tipo]||OUTRO;
  const partes=[(o.qtd?val(o.qtd)+'x ':'Quantidade: Não informado, ')+val(o[p[0]]),...resto.map(([k])=>ROT[k]+': '+val(o[k])),'Destinação: '+val(o.sit)];
  return'ITEM '+String(i+1).padStart(2,'0')+' - '+(o.tipo?CURTO[o.tipo]||o.tipo.toUpperCase():'TIPO NÃO INFORMADO')+': '+partes.join(', ')}
-const F6=[['desfecho','DESFECHO *',['Orientado e Liberado no Local','Conduzido à Delegacia','Entregue à Polícia Militar','Encaminhado ao Hospital/UPA','Encaminhado à Assistência Social','Sem Condução / Apenas Registro','Outro']],['conducao','LOCAL DA CONDUÇÃO (SE HOUVER)']];
+const F6=[['desfecho','DESFECHO *',['Orientado e Liberado no Local','Conduzido à Delegacia','Entregue à Polícia Militar','Encaminhado ao Hospital/UPA','Encaminhado à Assistência Social','Sem Condução / Apenas Registro','Outro']],['conducao','LOCAL DA CONDUÇÃO (SE HOUVER)'],['provid','PROVIDÊNCIAS ADOTADAS','textarea'],['situacao','SITUAÇÃO DO ACUSADO',['Preso','Liberado','Não se aplica']]];
 const MODELOS={
+'Abordagem com Apreensão':'Durante patrulhamento, por volta das ______, a equipe da Guarda Civil Municipal abordou ______, em razão de ______. Na busca pessoal, foi localizado ______. O abordado informou que ______. Material e envolvido foram encaminhados para ______.',
+'Tráfico de Drogas':'Por volta das ______, em ______, a equipe da Guarda Civil Municipal abordou ______ após constatar ______. Foram encontrados ______, acondicionados em ______. Questionado, o abordado declarou ______. A ocorrência foi apresentada em ______.',
+'Recuperação de Veículo':'Por volta das ______, em ______, a equipe da Guarda Civil Municipal localizou o veículo ______, placa ______. Em consulta, constatou-se ______. O condutor ou responsável, ______, informou que ______. O veículo foi encaminhado para ______.',
 'Maria da Penha':'A equipe da Guarda Civil Municipal foi acionada às ______ (horário) para atender ocorrência de violência doméstica e familiar contra a mulher (Lei Maria da Penha) no local ______. Envolvidos: vítima ______ e suposto autor ______. Relato da vítima: ______. Situação constatada pela equipe: ______. Medida protetiva em vigor: ______. Providências adotadas: ______.',
 'Apoio a PM ou PC':'A equipe da Guarda Civil Municipal, às ______ (horário), prestou apoio à ______ (Polícia Militar / Polícia Civil) no local ______. Responsável pela solicitação: ______. Envolvidos: ______. Ações da equipe da GCM: ______. Providências adotadas e encaminhamento: ______.',
 'Patrulhamento Preventivo':'Durante patrulhamento preventivo pela área de atuação, a equipe da Guarda Civil Municipal esteve no local informado, onde constatou ______. Diante dos fatos, a equipe adotou as providências cabíveis.',
@@ -79,17 +185,25 @@ const limpo=s=>String(s).replace(/[“”]/g,'"').replace(/[‘’]/g,"'").repla
 const val=(v,t)=>{v=limpo(v||'').trim();if(!v)return'Não informado';if(t==='date')return v.split('-').reverse().join('/');if(t==='datetime-local'){const[d,h]=v.split('T');return d.split('-').reverse().join('/')+' '+h}return v};
 // Fonte única do PDF e do WhatsApp: [tipo, texto]
 function natDe(f){return f.natureza==='Outro'&&(f.natOutra||'').trim()?f.natOutra.trim():f.natureza||''}
-function montar(s){
+const LGPD='Dados pessoais protegidos pela LGPD (Lei 13.709/2018)';
+const mascTel=v=>{v=String(v||'').trim();const n=v.replace(/\D/g,'');return!v?'':n.length>=8&&!v.includes('@')?'(**) *****-**'+n.slice(-2):'********'};
+// só o bairro: descarta rua, número, complemento e cidade
+const soBairro=v=>{v=String(v||'').trim();if(!v)return'';const oficiais=F1.find(d=>d[0]==='bairro')[2].flatMap(g=>g[1]);
+ const ps=v.split(/[,;/|]|\s[-–]\s/).map(x=>x.trim().replace(/^bairro:?\s+/i,'')).filter(Boolean),of=ps.map(x=>oficiais.find(b=>limpa(b)===limpa(x))).find(Boolean);if(of)return of;
+ return ps.find(x=>!/\d/.test(x)&&!/^(rua|r|av|avenida|trav|travessa|tv|rod|rodovia|estrada|alameda|pra[cç]a|casa|apto?|quadra|qd|lote|bloco|s\/n|sn)([\s.]|$)/i.test(x))||'Omitido (LGPD)'};
+const mascarar=s=>{const p=x=>({...x,nasc:(/\d{4}/.exec(x.nasc||'')||[''])[0],end:soBairro(x.end),tel:mascTel(x.tel)});return{...s,aut:s.aut.map(p),vit:s.vit.map(p),tes:s.tes.map(p)}};
+const DEF_LGPD=d=>d.map(([k,r,t])=>k==='nasc'?[k,'ANO DE NASCIMENTO']:k==='end'?[k,'BAIRRO']:[k,r,t]);
+function montar(s,lgpd){if(lgpd)s=mascarar(s);const PS=lgpd?DEF_LGPD(PES):PES,TS=lgpd?DEF_LGPD(TES):TES;
  const L=[['c','PREFEITURA MUNICIPAL DE CRATEÚS'],['c','SECRETARIA MUNICIPAL DE SEGURANÇA PÚBLICA'],['c','GUARDA CIVIL MUNICIPAL DE CRATEÚS - CE'],['c','Rua Oscar Lopes, Nº 530 - Fátima II - CEP 63.700-300 - Crateús/CE'],['c','RELATÓRIO DE OCORRÊNCIA - GCM']];
  const campos=(defs,o)=>defs.forEach(([k,r,t])=>L.push(['t',r.replace(' *','')+': '+val(o[k],t)]));
  const grupo=(tit,nome,lista,defs)=>{L.push(['h',tit]);if(!lista.length)L.push(['t','Não informado']);lista.forEach((o,i)=>{L.push(['s',nome.toUpperCase()+' '+String(i+1).padStart(2,'0')]);campos(defs,o)})};
  L.push(['h','DADOS E EQUIPES - F1']);campos(F1.map(([k,r,t])=>[k,r,k==='natureza'?undefined:t]),{...s.f,natureza:natDe(s.f),numero:s.f.numero||'Aguardando envio ao servidor'});if(s.servico)L.push(['t','SERVIÇO: entrada nº '+s.servico.id+', turno '+s.servico.turno]);
- grupo('EQUIPES - F2','Equipe',s.equipes,EQ);[['AUTORES','Autor',s.aut,PES,'Nenhum informado'],['VÍTIMAS','Vítima',s.vit,PES,'Nenhuma informada'],['TESTEMUNHAS','Testemunha',s.tes,TES,'Nenhuma informada']].forEach(([tit,nome,l,defs,nada])=>l.length?grupo(tit,nome,l,defs):L.push(['s',tit+': '+nada]));L.push(['h','MATERIAIS / OBJETOS - F4']);if(!s.mat.length)L.push(['t','Não informado']);s.mat.forEach((o,i)=>L.push(['t',linhaMat(o,i)]));
+ grupo('EQUIPES - F2','Equipe',s.equipes,EQ);[['AUTORES','Autor',s.aut,PS,'Nenhum informado'],['VÍTIMAS','Vítima',s.vit,PS,'Nenhuma informada'],['TESTEMUNHAS','Testemunha',s.tes,TS,'Nenhuma informada']].forEach(([tit,nome,l,defs,nada])=>l.length?grupo(tit,nome,l,defs):L.push(['s',tit+': '+nada]));L.push(['h','MATERIAIS / OBJETOS - F4']);if(!s.mat.length)L.push(['t','Não informado']);s.mat.forEach((o,i)=>L.push(['t',linhaMat(o,i)]));
  L.push(['h','HISTÓRICO DA OCORRÊNCIA - F5'],['t',val(s.hist)]);
  L.push(['h','DESFECHO - F6']);campos(F6,s.f);
- L.push(['a','Assinatura Chefe de Equipe: ______________________'],['a','Assinatura Agente Relator: ______________________'],['r','---\nGuarda Civil Municipal de Crateús/CE\nRua Oscar Lopes, Nº 530 - Fátima II - CEP 63.700-300\nCNPJ: 07.982.036/0001-67 | Tel: (88) 93692-3315\nE-mail: sspm@crateus.ce.gov.br\nAtendimento: Segunda a Sexta, 07:30 às 13:30\nDocumento interno - Uso restrito']);
+ L.push(['a','Assinatura Chefe de Equipe: ______________________'],['a','Assinatura Agente Relator: ______________________'],['r','---\nGuarda Civil Municipal de Crateús/CE\nRua Oscar Lopes, Nº 530 - Fátima II - CEP 63.700-300\nCNPJ: 07.982.036/0001-67 | Tel: (88) 93692-3315\nE-mail: sspm@crateus.ce.gov.br\nAtendimento: Segunda a Sexta, 07:30 às 13:30\nDocumento interno - Uso restrito\n'+LGPD]);
  return L}
-const texto=s=>montar(s).map(([t,x])=>t==='h'?'\n*'+x+'*':t==='c'?'*'+x+'*':t==='a'||t==='r'?'\n'+x:t==='s'?'\n'+x:x).join('\n');
+const texto=(s,lgpd)=>montar(s,lgpd).map(([t,x])=>t==='h'?'\n*'+x+'*':t==='c'?'*'+x+'*':t==='a'||t==='r'?'\n'+x:t==='s'?'\n'+x:x).join('\n');
 const PADRAO={"pref": {"src": "data:image/jpeg;base64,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", "w": 231, "h": 300}, "gcm": {"src": "brasao-guarda.jpg", "w": 1, "h": 1}};
 // brasões vêm do app; o que foi enviado antes neste aparelho é apagado e ignorado
 try{localStorage.removeItem('rfgcm-brasoes')}catch(e){}
@@ -110,11 +224,11 @@ function moldura(d,br,i,n){
  d.setFontSize(12);centro('RELATÓRIO DE OCORRÊNCIA - GCM',40);
  brasao('pref',12,281,10);brasao('gcm',188,281,10);
  d.setFont('helvetica','normal');d.setFontSize(7);
- ['Guarda Civil Municipal de Crateús/CE - Proteger, Patrulhar e Servir','Rua Oscar Lopes, Nº 530 - Fátima II - CEP 63.700-300 | CNPJ: 07.982.036/0001-67','Tel: (88) 93692-3315 | E-mail: sspm@crateus.ce.gov.br | Seg a Sex 07:30 às 13:30','Documento interno - Uso restrito | Página '+i+' de '+n].forEach((l,j)=>centro(l,281.5+j*3.4))}
+ ['Guarda Civil Municipal de Crateús/CE - Proteger, Patrulhar e Servir','Rua Oscar Lopes, Nº 530 - Fátima II - CEP 63.700-300 | CNPJ: 07.982.036/0001-67','Tel: (88) 93692-3315 | E-mail: sspm@crateus.ce.gov.br | Seg a Sex 07:30 às 13:30','Documento interno - Uso restrito | '+LGPD+' | Página '+i+' de '+n].forEach((l,j)=>centro(l,281.5+j*3.4))}
 function pdf(s,br){
  const d=new jspdf.jsPDF({unit:'mm',format:'a4'});let y=46;
  const cabe=h=>{if(y+h>274){d.addPage();y=46}};
- montar(s).forEach(([t,x])=>{
+ montar(s,true).forEach(([t,x])=>{
   if(t==='r'||t==='c')return;
   d.setFont('helvetica',t==='t'||t==='a'?'normal':'bold');d.setFontSize(10);d.setTextColor(15,42,74);
   if(t==='h'){cabe(13);y+=1.5;d.text(x,15,y);d.setDrawColor(201,162,39);d.setLineWidth(.5);d.line(15,y+1.3,195,y+1.3);y+=5.5;return}
@@ -128,7 +242,7 @@ function Campo({def:[k,r,t,ph],v,set,erro}){
  const p={className:'in'+(erro?' bad':''),value:v||'',onChange:e=>set(k,e.target.value)};
  return html`<label className="block mb-3"><span className="block text-xs font-bold mb-1">${r}</span>
  ${Array.isArray(t)?html`<select ...${p}><option value="">Selecione</option>${t.map(o=>Array.isArray(o)?html`<optgroup key=${o[0]} label=${o[0]}>${o[1].map(n=>html`<option key=${n}>${n}</option>`)}</optgroup>`:html`<option key=${o}>${o}</option>`)}</select>`
- :html`<input ...${p} type=${t||'text'} placeholder=${ph||''} min=${t==='number'?0:undefined} inputMode=${t==='number'?'numeric':undefined}/>`}</label>`}
+ :t==='textarea'?html`<textarea ...${p} rows="4"></textarea>`:html`<input ...${p} type=${t||'text'} placeholder=${ph||''} min=${t==='number'?0:undefined} inputMode=${t==='number'?'numeric':undefined}/>`}</label>`}
 const Card=({id,t,children})=>html`<section id=${id} className="bg-white rounded-2xl p-4 shadow-sm border-t-4 border-[#c9a227]"><h2 className="font-extrabold text-lg mb-3">${id} - ${t}</h2>${children}</section>`;
 
 function App({u,sair,ir}){
@@ -146,20 +260,20 @@ function App({u,sair,ir}){
   </div>`)}
   ${s[key].length<max&&html`<button className="w-full min-h-[54px] rounded-xl border-2 border-dashed border-[#c9a227] font-bold" onClick=${()=>up({[key]:[...s[key],{}]})}>+ Adicionar ${nome}</button>`}</div>`;
  const validar=()=>{setT(true);
-  const falta=!s.f.bairro?['F1','Selecione o bairro.']:s.f.natureza==='Outro'&&!(s.f.natOutra||'').trim()?['F1','Descreva a natureza.']:s.equipes.some(e=>!(e.viatura||'').trim()||!(e.chefe||'').trim())?['F2','Preencha viatura e chefe de equipe.']:!s.f.desfecho?['F6','Selecione o desfecho.']:!s.ok?['F7','Marque a declaração.']:null;
+  const falta=!s.f.bairro?['F1','Selecione o bairro.']:s.f.natureza==='Outro'&&!(s.f.natOutra||'').trim()?['F1','Descreva a natureza.']:s.equipes.some(e=>!(e.viatura||'').trim()||!(e.chefe||'').trim())?['F2','Preencha viatura e chefe de equipe.']:!s.f.desfecho?['F6','Selecione o desfecho.']:!s.ok?['F7','Marque a declaração.']:!s.lgpd?['F7','Marque a ciência da LGPD.']:null;
   if(falta){setMsg(falta[1]);document.getElementById(falta[0]).scrollIntoView({behavior:'smooth'});return false}return true};
  const[serv,carregarServ]=useServico(u),[perguntar,setPerguntar]=useState(false),[semServ,setSemServ]=useState(false);
  // ocorrência ainda não salva herda turno, equipe e viatura do serviço aberto
  useEffect(()=>{if(!serv||s.uid||s.servico?.id===serv.id)return;setS(a=>{const e=a.equipes[0]||{},outros=serv.equipe.filter(x=>x.m!==serv.responsavel),chefe=serv.equipe.find(x=>x.m===serv.responsavel);
   const nova=a.servico||!(e.viatura||e.chefe)?{viatura:vtr(serv),chefe:chefe?.n||serv.responsavel,motorista:e.motorista,ag1:outros[0]?.n,ag2:outros.slice(1).map(x=>x.n).join(', ')}:e;
-  return{...a,servico:{id:serv.id,turno:serv.turno,equipe:serv.equipe,viatura:serv.viatura},equipes:[nova,...a.equipes.slice(1)]}})},[serv?.id,s.uid,s.servico?.id]);
+  return{...a,f:{...a.f,ht:a.f.ht||serv.radio||''},servico:{id:serv.id,turno:serv.turno,equipe:serv.equipe,viatura:serv.viatura},equipes:[nova,...a.equipes.slice(1)]}})},[serv?.id,s.uid,s.servico?.id]);
  const foraDeServico=()=>{if(serv||s.servico||s.uid||semServ)return false;setPerguntar(true);return true};
  const salvar=async()=>{const uid=s.uid||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),d={...s,uid,f:{...s.f}};
   const ok=registrar(d,u);up({uid});setMsg('Salvando...');
   const m=ok?await situacao(u):'Não foi possível guardar o relatório para envio.';
   d.f.numero=ler('rfgcm-num-'+uid,d.f.numero||'');setF('numero',d.f.numero);return{d,m}};
  const gerar=async()=>{if(!validar()||foraDeServico())return;const{d,m}=await salvar();setMsg(await baixar(d,br)+' '+m)};
- const zap=async()=>{if(!validar()||foraDeServico())return;const w=window.open('','_blank');const{d,m}=await salvar(),t=texto(d);
+ const zap=async()=>{if(!validar()||foraDeServico())return;const w=window.open('','_blank');const{d,m}=await salvar(),t=texto(d,true);
   if(w){w.opener=null;w.location.href='https://wa.me/?text='+encodeURIComponent(t)}else enviar(t);setMsg(m)};
  const[,redesenhar]=useState(0);
  useEffect(()=>{const f=e=>{const d=e.detail;if(d)setS(a=>a.uid===d.uid?{...a,f:{...a.f,numero:d.numero}}:a);redesenhar(x=>x+1)};window.addEventListener('fila',f);return()=>window.removeEventListener('fila',f)},[]);
@@ -180,7 +294,7 @@ function App({u,sair,ir}){
   <p className="text-xs text-center text-slate-600">${salvo?'Rascunho salvo neste aparelho.':'Este navegador não está salvando o rascunho.'}</p>
   <${Card} id="F1" t="Dados e equipes">${F1.map(d=>d[0]==='numero'?html`<label key="numero" className="block mb-3"><span className="block text-xs font-bold mb-1">${d[1]}</span><input className="in" style=${{background:'#f1f5f9'}} readOnly value=${s.f.numero||''} placeholder="Gerado automaticamente ao salvar"/>${s.uid&&html`<span className="block text-xs mt-1 font-bold">Este relatório já foi salvo ou está na fila: enviar de novo atualiza o mesmo registro. Para outra ocorrência, toque em Limpar formulário.</span>`}</label>`
    :html`<div key=${d[0]}><${Campo} def=${d} v=${s.f[d[0]]} set=${setF} erro=${d[0]==='bairro'&&tentou&&!s.f.bairro}/>${d[0]==='natureza'&&s.f.natureza==='Outro'&&html`<${Campo} def=${['natOutra','Descreva a natureza *']} v=${s.f.natOutra} set=${setF} erro=${tentou&&!(s.f.natOutra||'').trim()}/>`}</div>`)}<//>
-  <${Card} id="F2" t="Composição da equipe">${lista('equipes','Equipe',EQ,1,3)}<//>
+  <${Card} id="F2" t="Composição da equipe">${lista('equipes','Equipe',EQ,1,5)}<//>
   <${Card} id="F3" t="Envolvidos">
    <h3 className="rounded-lg px-3 py-2 mb-3 font-extrabold bg-red-50 text-red-700">F3A - AUTOR / CONDUZIDO</h3>${lista('aut','Autor',PES,0,Infinity)}
    <h3 className="rounded-lg px-3 py-2 mt-5 mb-3 font-extrabold bg-green-50 text-green-800">F3B - VÍTIMA</h3>${lista('vit','Vítima',PES,0,Infinity)}
@@ -192,6 +306,8 @@ function App({u,sair,ir}){
   <${Card} id="F6" t="Desfecho">${F6.map(d=>html`<${Campo} key=${d[0]} def=${d} v=${s.f[d[0]]} set=${setF} erro=${tentou&&d[0]==='desfecho'&&!s.f.desfecho}/>`)}<//>
   <${Card} id="F7" t="Gerar">
    <label className=${'flex gap-3 p-3 mb-3 rounded-xl border '+(tentou&&!s.ok?'bad':'border-slate-200')}><input type="checkbox" className="w-7 h-7 shrink-0 accent-[#0f2a4a]" checked=${s.ok} onChange=${e=>up({ok:e.target.checked})}/><span>Declaro que as informações são verdadeiras e sou responsável pelos dados inseridos.</span></label>
+   <label className=${'flex gap-3 p-3 mb-3 rounded-xl border '+(tentou&&!s.lgpd?'bad':'border-slate-200')}><input type="checkbox" className="w-7 h-7 shrink-0 accent-[#0f2a4a]" checked=${!!s.lgpd} onChange=${e=>up({lgpd:e.target.checked})}/><span>Estou ciente de que o documento contém dados pessoais protegidos pela LGPD, conferi o histórico e vou compartilhá-lo somente com quem tem dever funcional.</span></label>
+   <p className="text-xs mb-3">No PDF e no WhatsApp: nascimento só com o ano, endereço só com o bairro e telefone mascarado. O registro completo fica no servidor.</p>
    <div className="space-y-3">
     ${perguntar&&html`<div className="p-3 rounded-xl border-2 border-[#c9a227]"><p className="font-bold mb-2">Você está fora de serviço. Registrar a entrada antes?</p><div className="grid grid-cols-2 gap-2"><button className=${MINI} onClick=${()=>ir('servico')}>Registrar entrada</button><button className=${MINI} onClick=${()=>{setSemServ(true);setPerguntar(false);setMsg('Toque de novo em Gerar PDF ou WhatsApp.')}}>Continuar mesmo assim</button></div></div>`}
     <button className=${big+'bg-[#0f2a4a] text-[#f2d675]'} onClick=${gerar}>GERAR PDF</button>
@@ -204,13 +320,14 @@ function App({u,sair,ir}){
  <nav className="fixed bottom-0 inset-x-0 z-20 bg-[#0f2a4a]" style=${{paddingBottom:'env(safe-area-inset-bottom,0px)'}}><div className="max-w-xl mx-auto grid grid-cols-7">
   ${[1,2,3,4,5,6,7].map(n=>html`<button key=${n} className="h-14 font-bold text-[#f2d675]" onClick=${()=>document.getElementById('F'+n).scrollIntoView({behavior:'smooth'})}>F${n}</button>`)}</div></nav>
  </div>`}
-const SB_URL='https://pensynijatagbuewrfsv.supabase.co',SB_KEY='sb_publishable_AtlVAq0PUzP4_w7c6MFsNQ_EzQn9mrL';
 const TK='rfgcm-token',FK='rfgcm-fila';
 let SB=null;try{SB=JSON.parse(sessionStorage.getItem(TK))}catch(e){}
 const guardarSB=(mat,j)=>{SB={mat,a:j.access_token,r:j.refresh_token};try{sessionStorage.setItem(TK,JSON.stringify(SB))}catch(e){}};
 // null = recusado; rede, chave ou limite geram exceção
+// AbortSignal.timeout não existe em Android antigo
+async function buscarRede(url,op,ms=20000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...op,signal:c.signal})}finally{clearTimeout(t)}}
 async function token(tipo,corpo){
- const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+tipo,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+ const r=await buscarRede(SUPABASE_URL+'/auth/v1/token?grant_type='+tipo,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
  if(r.ok)return r.json();
  if(r.status===400||r.status===403){const d=await r.json().catch(()=>({}));if(/banned/i.test([d.error_code,d.msg,d.error_description].join(' ')))throw new Error('bloqueado');if(r.status===400)return null}
  throw new Error(r.status)}
@@ -218,10 +335,10 @@ const BLOQUEADO='Acesso bloqueado. Procure o comandante.';
 let AVISO='';
 async function entrarSupabase(mat,senha){const j=await token('password',{email:mat+'@relatoriofacil.local',password:senha});if(!j)return false;guardarSB(mat,j);return true}
 async function api(caminho,op={},repetiu){if(!SB)throw new Error('401');
- const r=await fetch(SB_URL+'/rest/v1/'+caminho,{...op,signal:AbortSignal.timeout(15000),headers:{apikey:SB_KEY,Authorization:'Bearer '+SB.a,'Content-Type':'application/json',...op.headers}});
+ const r=await buscarRede(SUPABASE_URL+'/rest/v1/'+caminho,{...op,headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SB.a,'Content-Type':'application/json',...op.headers}});
  if(r.status===401&&!repetiu){const j=await token('refresh_token',{refresh_token:SB.r});if(j){guardarSB(SB.mat,j);return api(caminho,op,true)}}
  if(!r.ok){const e=new Error(r.status);e.detalhe=await r.text().catch(()=>'');throw e}return r}
-const motivo=e=>e instanceof TypeError||e.name==='TimeoutError'?'Sem internet.':e.message==='401'?'Sessão expirada: saia e entre novamente.':'O servidor recusou (erro '+e.message+'): '+(e.detalhe||'sem detalhes na resposta')+' |';
+const motivo=e=>e instanceof TypeError||e.name==='AbortError'?'Sem internet ou servidor sem resposta.':e.message==='401'?'Sessão expirada: saia e entre novamente.':e.message==='403'?'O banco não permite esta operação para a sua matrícula. '+(e.detalhe||''):'O servidor recusou (erro '+e.message+'): '+(e.detalhe||'sem detalhes na resposta')+' |';
 let enviando=null;
 // envia a fila; o número é criado pelo banco no primeiro salvamento
 function sincronizar(mat){if(!enviando)enviando=(async()=>{let item;while((item=ler(FK,[]).find(x=>x.mat===mat))){
@@ -251,8 +368,8 @@ const MSG_BLOQ='Matrícula bloqueada por 3 tentativas. Solicite nova senha ao Co
 function registrar(s,u){const chave=texto({...s,f:{...s.f,numero:''}}),fila=ler(FK,[]),resto=fila.filter(x=>x.id!==s.uid);
  if(resto.length===fila.length&&ler('rfgcm-ultimo-'+s.uid,'')===chave)return true;
  return gravar(FK,[...resto,{id:s.uid,mat:u.mat,chave,dados:{nome:u.nome,texto:texto(s),s}}])}
-async function baixar(s,br){try{const gcm=await carregarGCM(),d=pdf(s,{...br,gcm}),nome='relatorio-gcm-'+(s.f.numero||s.f.data||'sem-numero').replace(/[^\w-]+/g,'-')+'.pdf';
- if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(!dl)return'Download indisponível nesta visualização.';await dl.save({filename:nome,data:d.output('blob')})}else d.save(nome);return gcm?'PDF gerado.':'PDF gerado sem o brasão da Guarda: brasao-guarda.jpg não carregou.'}catch(e){return'O PDF não foi baixado. Tente de novo.'}}
+async function baixar(s,br){if(!window.jspdf)return'A biblioteca de PDF não carregou. Verifique a internet e recarregue a página.';try{const gcm=await carregarGCM(),d=pdf(s,{...br,gcm}),nome='relatorio-gcm-'+(s.f.numero||s.f.data||'sem-numero').replace(/[^\w-]+/g,'-')+'.pdf';
+ if(window.claude&&window.claude.use){const dl=await window.claude.use('downloads');if(!dl)return'Download indisponível nesta visualização.';await dl.save({filename:nome,data:d.output('blob')})}else d.save(nome);return gcm?'PDF gerado.':'PDF gerado sem o brasão da Guarda: brasao-guarda.jpg não carregou.'}catch(e){return'O PDF não foi gerado: '+e.message}}
 function enviar(t){try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
  const a=document.createElement('a');a.href='https://wa.me/?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
  return'Abrindo o WhatsApp. Se o texto não aparecer, cole na conversa.'}
@@ -281,7 +398,7 @@ function Login({entrar}){const[m,setM]=useState(''),[senha,setSenha]=useState(''
   gravar(UK,us);entrar(k)};
  const pedir=async()=>{const us=await usuarios(),k=m.trim();if(!k)return setMsg('Informe a matrícula.');
   if(!ehSB(k))return setMsg('Matrícula inválida.');
-  try{const r=await fetch(SB_URL+'/rest/v1/solicitacoes',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({matricula:k})});
+  try{const r=await fetch(SUPABASE_URL+'/rest/v1/solicitacoes',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({matricula:k})});
    if(!r.ok){const t=await r.text();if(r.status===409||t.includes('PEDIDO_PENDENTE'))return setMsg('Já existe um pedido aguardando o comandante.');
     if(t.includes('PEDIDO_RECENTE'))return setMsg('Aguarde 1 hora para pedir de novo.');throw new Error(r.status)}setMsg('Solicitação enviada ao Comandante. Aguarde a nova senha temporária.')}
   catch(e){setMsg('Não foi possível enviar a solicitação. Verifique a internet e tente de novo.')}};
@@ -296,22 +413,23 @@ function Login({entrar}){const[m,setM]=useState(''),[senha,setSenha]=useState(''
 function Trocar({u,pronto,sair}){const[a,setA]=useState(''),[b,setB]=useState(''),[msg,setMsg]=useState(''),[indo,setIndo]=useState(false);
  const salvar=async()=>{if(faltas(a,u.mat).length)return setMsg('A senha ainda não atende às regras.');if(a!==b)return setMsg('As duas senhas não são iguais.');setIndo(true);setMsg('Salvando...');
   try{await chamarFuncao('trocar-senha',{senha:a});try{await entrarSupabase(u.mat,a)}catch(e){AVISO='Senha alterada. Entre com a nova senha.';return sair()}
-   const us=await usuarios();us[u.mat]={...us[u.mat],trocar:false};gravar(UK,us);pronto()}catch(e){setMsg('Erro: '+e.message)}setIndo(false)};
+   const us=await usuarios();us[u.mat]={...us[u.mat],trocar:false};gravar(UK,us);pronto()}catch(e){setMsg('Erro: '+erroFn(e))}setIndo(false)};
  return html`<${Moldura} titulo="Crie sua nova senha"><${Senha} r="NOVA SENHA" v=${a} set=${setA}/><${Regras} s=${a} m=${u.mat}/><${Senha} r="REPITA A SENHA" v=${b} set=${setB} enter=${salvar}/><p role="alert" className="text-sm font-bold text-red-700 mb-2 break-words">${msg}</p><button className=${AZUL} disabled=${indo} onClick=${salvar}>SALVAR SENHA</button><button className="w-full min-h-[48px] underline" onClick=${sair}>Sair</button><//>`}
 async function chamarFuncao(nome,corpo){
  if(!SB)throw new Error('Sessão expirada: saia e entre novamente.');
- const chamar=()=>fetch(SB_URL+'/functions/v1/'+nome,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB.a,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
+ const chamar=()=>buscarRede(SUPABASE_URL+'/functions/v1/'+nome,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SB.a,'Content-Type':'application/json'},body:JSON.stringify(corpo)});
  let r=await chamar();
  if(r.status===401){const j=await token('refresh_token',{refresh_token:SB.r});if(j){guardarSB(SB.mat,j);r=await chamar()}}
  const t=await r.text();let d={};try{d=JSON.parse(t)||{}}catch(e){}
  if(!r.ok||d.erro){const m=d.erro||d.error||d.message||t||('erro '+r.status);throw new Error(typeof m==='string'?m:JSON.stringify(m))}
  return d}
+const erroFn=e=>e instanceof TypeError||e.name==='AbortError'?'sem internet ou servidor sem resposta.':e.message;
 function Redefinir({m,ok,aberto}){const[ver,setVer]=useState(!!aberto),[senha,setSenha]=useState(''),[conf,setConf]=useState(false),[aviso,setAviso]=useState(''),[indo,setIndo]=useState(false);
  if(!ver)return html`<button className=${MINI} onClick=${()=>setVer(true)}>Redefinir senha</button>`;
  const pedir=()=>{if(faltas(senha,m).length)return setAviso('A senha ainda não atende às regras.');setAviso('');setConf(true)};
  const enviarSenha=async()=>{setIndo(true);setConf(false);setAviso('Enviando...');
   try{await chamarFuncao('redefinir-senha',{matricula:m,senha});setSenha('');setAviso('');setVer(!!aberto);ok(m)}
-  catch(e){setAviso('Erro: '+e.message)}setIndo(false)};
+  catch(e){setAviso('Erro: '+erroFn(e))}setIndo(false)};
  return html`<div className="w-full mt-2"><${Senha} r="Nova senha" v=${senha} set=${v=>{setSenha(v);setConf(false)}}/><${Regras} s=${senha} m=${m}/>
   <p role="alert" className="text-sm font-bold text-red-700 mb-2 break-words">${aviso}</p>
   ${conf?html`<div><p className="font-bold mb-2">Redefinir a senha da matrícula ${m}?</p><div className="grid grid-cols-2 gap-2"><button className=${AZUL} onClick=${enviarSenha}>Confirmar</button><button className=${MINI} onClick=${()=>setConf(false)}>Cancelar</button></div></div>`
@@ -325,7 +443,7 @@ const FICHA=[['matricula','MATRÍCULA (5 ou 6 números) *','tel'],['nome_complet
 function Bloqueio({a,recarregar}){const[conf,setConf]=useState(false),[motivo,setMotivo]=useState(''),[aviso,setAviso]=useState(''),[indo,setIndo]=useState(false);
  const mudar=async bloquear=>{setIndo(true);setAviso('Enviando...');
   try{await chamarFuncao('bloquear-agente',{matricula:a.matricula,bloquear,motivo});await recarregar();setConf(false);setMotivo('');setAviso(bloquear?'Agente bloqueado.':'Agente desbloqueado.')}
-  catch(e){setAviso('Erro: '+e.message)}setIndo(false)};
+  catch(e){setAviso('Erro: '+erroFn(e))}setIndo(false)};
  return html`<div>${a.bloqueado&&html`<p className="text-sm mb-2 p-2 rounded-lg bg-red-50 text-red-700 break-words"><b>Bloqueado</b> em ${new Date(a.bloqueado_em).toLocaleString('pt-BR')}. Motivo: ${a.bloqueio_motivo||'Não informado'}</p>`}
   <p role="alert" className="text-sm font-bold mb-2 break-words">${aviso}</p>
   ${a.bloqueado?html`<button className=${AZUL} disabled=${indo} onClick=${()=>mudar(false)}>Desbloquear</button>`
@@ -347,7 +465,7 @@ function Agentes({ags,recarregar,pode,redefinida}){
   try{if(novo)await chamarFuncao('criar-agente',{matricula:m,senha:f.senha,ficha:d});
    else{const l=await(await api('agentes?matricula=eq.'+sel,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(d)})).json();if(!l.length)throw new Error('O banco não permitiu a alteração.')}
    await recarregar();setSel(m||sel);setF(null);setAviso(novo?'Agente '+m+' criado com sucesso.':'Ficha atualizada.')}
-  catch(e){setAviso(e.message==='409'?'CPF já cadastrado.':'Erro: '+(e.detalhe||e.message))}setIndo(false)};
+  catch(e){setAviso(e.message==='409'?'CPF já cadastrado.':'Erro: '+(e.detalhe||erroFn(e)))}setIndo(false)};
  const voltar=()=>{setSel(null);setF(null);setAviso('')};
  const nota=html`<p role="alert" className="text-sm font-bold break-words">${aviso}</p>`;
  if(f)return html`<div className=${card}>${FICHA.map(d=>d[0]==='matricula'&&sel!=='novo'?html`<p key="m" className="mb-3 font-bold">Matrícula ${sel}</p>`:html`<${Campo} key=${d[0]} def=${d} v=${f[d[0]]} set=${mudar}/>`)}
@@ -415,14 +533,14 @@ function Gestao({u}){const CH='rfgcm-gestao',hoje=new Date().toLocaleDateString(
   <button className="w-full min-h-[60px] rounded-2xl font-extrabold text-lg bg-[#c9a227] text-[#0f2a4a]" onClick=${()=>{const d={mes,r,atualizado:base.em,em:Date.now(),por:u.nome===u.mat?u.mat:u.nome+' - '+u.mat};setDoc(d);guardar(d)}}>Gerar Relatório de Gestão</button>
   <div className=${CAIXA}><h3 className="font-extrabold mb-2">Relatórios de Gestão Gerados</h3>${erroH&&html`<p className="text-sm font-bold text-red-700">${erroH}</p>`}
    ${hist===null?!erroH&&html`<p className="text-sm">Carregando...</p>`:hist.length?hist.map(x=>html`<button key=${x.id} className="w-full text-left py-2 min-h-[52px] border-b border-slate-100" onClick=${()=>{setSalvo('');setDoc({mes:x.mes,em:x.criado_em,por:x.emitido_por,r:x.dados.r,atualizado:x.dados.atualizado})}}><b className="capitalize">${nomeMes(x.mes)}</b><span className="block text-xs">Emitido em ${new Date(x.criado_em).toLocaleString('pt-BR')}</span></button>`):html`<p className="text-sm">Nenhum relatório de gestão salvo.</p>`}</div>
-  ${doc&&ReactDOM.createPortal(html`<div id="doc-gestao" className="fixed inset-0 z-40 overflow-auto bg-white p-4"><div className="max-w-xl mx-auto">
+  ${doc&&portal(html`<div id="doc-gestao" className="fixed inset-0 z-40 overflow-auto bg-white p-4"><div className="max-w-xl mx-auto">
    <div className="nop grid grid-cols-2 gap-2 mb-4" style=${{paddingTop:'env(safe-area-inset-top,0px)'}}><button className=${AZUL} onClick=${()=>window.print()}>Imprimir / Salvar PDF</button><button className=${MINI} onClick=${()=>setDoc(null)}>Fechar</button></div>
    ${salvo&&html`<div className="nop mb-3 text-sm font-bold">${salvo}${salvo.startsWith('NÃO')&&html` <button className=${MINI} onClick=${()=>guardar(doc)}>Tentar salvar de novo</button>`}</div>`}
    <div className="flex items-center justify-between gap-3 border-b-4 border-[#0f2a4a] pb-2 mb-3"><img src=${br.pref.src} alt="Brasão da Prefeitura" className="w-16 h-16 object-contain"/><p className="text-center text-xs font-bold">PREFEITURA MUNICIPAL DE CRATEÚS<br/>SECRETARIA MUNICIPAL DE SEGURANÇA PÚBLICA<br/>GUARDA CIVIL MUNICIPAL DE CRATEÚS - CE</p><img src=${br.gcm.src} alt="Brasão da Guarda" className="w-16 h-16 object-contain"/></div>
    <h1 className="text-center text-xl font-extrabold">Relatório de Gestão Operacional</h1><p className="text-center text-sm mb-3">Mês de referência: ${nomeMes(doc.mes)} · Emitido em ${new Date(doc.em).toLocaleString('pt-BR')} por ${doc.por}</p>
    <${Indicadores} r=${doc.r}/><p className="text-xs mt-3">Base: relatórios enviados ao servidor, atualizados em ${new Date(doc.atualizado).toLocaleString('pt-BR')}.</p>
    <p className="text-center mt-12">______________________________<br/>Comandante da Guarda Civil Municipal</p></div></div>`,document.body)}</div>`}
- const COLS='id,numero,responsavel,data,turno,tipo,area,inicio,fim_previsto,equipe,radio,viatura,km_inicial,km_final,encerrado_em,encerramento';
+const COLS='id,responsavel,data,turno,tipo,area,inicio,fim_previsto,equipe,radio,viatura,km_inicial,km_final,encerrado_em,encerramento';
 const hm=d=>new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),dh=d=>new Date(d).toLocaleString('pt-BR').slice(0,17);
 const nomes=e=>e.equipe.map(x=>x.n+' ('+x.m+')').join(', '),vtr=e=>e.viatura||'A pé / Posto fixo';
 const horas=(a,b)=>{const m=Math.round((new Date(b)-new Date(a))/6e4);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
@@ -442,45 +560,91 @@ function CartaoServico({u,serv,carregar,entrar}){const[fim,setFim]=useState(fals
   :!fim?html`<button className=${AZUL} onClick=${()=>{setAviso('');setFim(true)}}>Encerrar serviço</button>`
   :html`<div>${serv.viatura&&html`<input className="in mb-2" inputMode="numeric" aria-label="Quilometragem final" placeholder=${'Km final (inicial '+serv.km_inicial+')'} value=${km} onChange=${e=>setKm(e.target.value.replace(/\D/g,''))}/>`}<div className="grid grid-cols-2 gap-2"><button className=${AZUL} onClick=${encerrar}>Confirmar</button><button className=${MINI} onClick=${()=>setFim(false)}>Cancelar</button></div></div>`}</div>`}
 const fotoMenor=file=>new Promise((ok,no)=>{const url=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.6))};i.onerror=no;i.src=url});
+// ---------- Escala de serviço para o WhatsApp ----------
+const CIDADE='Crateús',POSTOS=[['CMD','Comandante (CMD)'],['MOT','Motorista (MOT)'],['PAT','Patrulheiro (PAT)']];
+const lim=v=>String(v||'').replace(/[*_~`\s]+/g,' ').trim().toUpperCase();
+const saudacao=(hr=new Date().getHours())=>hr>=5&&hr<12?'BOM DIA':hr>=12&&hr<18?'BOA TARDE':'BOA NOITE';
+function textoEscala(f,viatura){const NI='NÃO INFORMADO',ordem=x=>POSTOS.findIndex(p=>p[0]===x.fn),eq=f.equipe.map((x,i)=>[x,i]).sort((a,b)=>ordem(a[0])-ordem(b[0])||a[1]-b[1]).map(x=>x[0]);
+ return['*ESCALA DE SERVIÇO*','*ORDINÁRIO* — TURNO *'+f.regime+'*','*GUARDA MUNICIPAL DE '+lim(CIDADE)+'*','*'+lim(f.grupamento)+'*','-PERÍODO: '+f.ini+' ÀS '+f.fim,
+ '-DIA: '+f.data.split('-').reverse().join('/')+' ('+new Date(f.data+'T12:00').toLocaleDateString('pt-BR',{weekday:'long'}).toUpperCase()+')','','*COMPOSIÇÃO*',
+ ...eq.flatMap((x,i)=>[String(i+1).padStart(2,'0').replace(/\d/g,'$&\uFE0F\u20E3')+' '+x.fn+' '+lim(x.cargo+' '+x.n)+' (MAT: '+x.m+')','📱 '+(lim(x.tel)||NI)]),'',
+ '📍 *ÁREA DE ATUAÇÃO:* '+lim(f.area),'🚓 VIATURA: *'+(lim(viatura)||'A PÉ / POSTO FIXO')+'*','🔢 KM INICIAL: '+(viatura?f.km:'S/A'),'🛢️ PRÓX. TROCA DE ÓLEO: '+(viatura?f.oleo||NI:'S/A'),
+ '💳 SALDO DO CARTÃO: '+(viatura&&lim(f.saldo)||'S/A'),'📟 TABLET: '+lim(f.tablet),'📻 HT: '+(lim(f.radio)||NI),'👥 EFETIVO: '+eq.length,'','*'+saudacao()+', BOM SERVIÇO A TODOS!*'].join('\n')}
+async function copiarTexto(t){try{await Promise.race([navigator.clipboard.writeText(t),new Promise((_,n)=>setTimeout(()=>n(new Error('tempo')),1500))]);return true}catch(e){}
+ try{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(e){return false}}
+// 1º o compartilhar do aparelho, 2º o wa.me; devolve 'ok', 'cancelado' ou 'falhou'
+async function compartilharTexto(t){
+ if(navigator.share)try{await navigator.share({text:t});return'ok'}catch(e){if(e&&e.name==='AbortError')return'cancelado'}
+ try{const w=window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');if(w){try{w.opener=null}catch(e){}return'ok'}}catch(e){}
+ return'falhou'}
+const FIM_ESCALA={copia:'Texto copiado. Agora é só colar no WhatsApp.',semcopia:'A cópia automática falhou, mas a entrada está registrada. Toque no texto abaixo, segure e escolha Copiar.',ok:'Escolha o grupo ou contato e toque em enviar no WhatsApp.',cancelado:'O compartilhamento foi fechado, mas a entrada está registrada. Você pode compartilhar de novo.',falhou:'A entrada está registrada, mas o WhatsApp não abriu. Toque em Compartilhar de novo ou copie o texto.'};
 function Entrada({u,voltar}){const[serv,carregar]=useServico(u),agora=new Date();
  const[p,setP]=useState(1),[aviso,setAviso]=useState(''),[ags,setAgs]=useState([]),[vtrs,setVtrs]=useState([]),[feito,setFeito]=useState(null),[indo,setIndo]=useState(false);
- const[f,setF]=useState({data:agora.toLocaleDateString('sv'),ini:hm(agora),equipe:[{m:u.mat,n:u.nome}]}),set=(k,v)=>setF(a=>({...a,[k]:v}));
+ const[f,setF]=useState({data:agora.toLocaleDateString('sv'),ini:hm(agora),equipe:[{m:u.mat,n:u.nome,fn:'CMD',cargo:'GCM',tel:''}]}),set=(k,v)=>setF(a=>({...a,[k]:v}));
+ const[copiado,setCopiado]=useState(null),[escala,setEscala]=useState('');
+ const membro=(m,k,v)=>setF(a=>({...a,equipe:a.equipe.map(x=>x.m===m?{...x,[k]:v}:x)}));
+ // o banco só devolve o telefone que esta matrícula pode ver; os demais são digitados
+ const buscarTel=async m=>{try{const[x]=await(await api('agentes?select=whatsapp&matricula=eq.'+m)).json();if(x?.whatsapp)setF(a=>({...a,equipe:a.equipe.map(y=>y.m===m&&!y.tel?{...y,tel:x.whatsapp}:y)}))}catch(e){}};
+ useEffect(()=>{buscarTel(u.mat)},[]);
  useEffect(()=>{(async()=>{try{setAgs(await(await rpc('listar_colegas')).json());setVtrs(await(await api('viaturas?select=prefixo&order=prefixo')).json())}catch(e){setAviso(erroDe(e))}})()},[]);
  const ini=new Date(f.data+'T'+f.ini),fimD=new Date(f.data+'T'+f.fim);if(fimD<=ini)fimD.setDate(fimD.getDate()+1);
  const min=(fimD-ini)/6e4,pe='A pé / Posto fixo',viatura=f.vtr===pe?null:(f.vtr==='Outra viatura'?(f.outra||'').trim():f.vtr);
  const avancar=()=>{setAviso('');
-  if(p===1){if(!f.data||!f.turno||!f.tipo||!f.area||!f.ini||!f.fim)return setAviso('Preencha todos os campos.');if(!(min>=60&&min<=1440))return setAviso('A duração deve ser de 1 a 24 horas.');if(fimD<=new Date())return setAviso('A hora final já passou.')}
-  if(p===3){if(!f.vtr||(f.vtr!==pe&&!viatura))return setAviso('Escolha a viatura ou A pé / Posto fixo.');if(viatura&&!/^\d+$/.test(f.km||''))return setAviso('Informe a quilometragem inicial.')}
-  setP(p+1)};
-  const salvar=async()=>{setIndo(true);setAviso('Salvando...');
-  try{const[e]=await(await api('entradas_servico?select=numero',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({responsavel:u.mat,data:f.data,[STRIPPED] carregar()}
-  catch(e){const m=erroDe(e);if(m.includes('JA_EM_SERVICO')){setAviso('A matrícula '+m.split(' ').pop()+' já está em uma entrada aberta.');await carregar();setP(1)}else setAviso(m.includes('FIM_PASSADO')?'A hora final já passou.':m)}setIndo(false)};
+  if(p===1){if(!f.data||!f.turno||!f.regime||!lim(f.grupamento)||!f.tipo||!f.area||!f.ini||!f.fim)return setAviso('Preencha todos os campos.');if(!(min>=60&&min<=1440))return setAviso('A duração deve ser de 1 a 24 horas.');if(fimD<=new Date())return setAviso('A hora final já passou.')}
+  if(p===3){if(!f.vtr||(f.vtr!==pe&&!viatura))return setAviso('Escolha a viatura ou A pé / Posto fixo.');if(viatura&&!/^\d+$/.test(f.km||''))return setAviso('Informe a quilometragem inicial.');if(!f.tablet)return setAviso('Informe se o tablet está presente ou ausente.')}
+  if(p===4)setEscala(textoEscala(f,viatura));setP(p+1);window.scrollTo(0,0)};
+ // copia dentro do toque (exigência do Android) e registra; a cópia nunca impede o registro
+ const concluir=async zap=>{if(indo)return;setIndo(true);setAviso('Salvando...');const copia=zap?null:copiarTexto(escala);
+  const equipe=f.equipe.map(({m,n,fn,cargo})=>({m,n,fn,cargo}));equipe[0].escala={grupamento:lim(f.grupamento),regime:f.regime,oleo:viatura&&f.oleo||null,saldo:viatura&&f.saldo||null,tablet:f.tablet};
+  try{const[e]=await(await api('entradas_servico?select=id',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({responsavel:u.mat,data:f.data,turno:f.turno,tipo:f.tipo,area:f.area,inicio:ini.toISOString(),fim_previsto:fimD.toISOString(),equipe,radio:f.radio||null,viatura,km_inicial:viatura?+f.km:null,foto:f.foto||null})})).json();setCopiado(zap?'ok':await copia?'copia':'semcopia');setFeito(e.id);setAviso('');if(zap)setCopiado(await compartilharTexto(escala));await carregar()}
+  catch(e){const m=erroDe(e),nao='A entrada NÃO foi registrada. ';if(m.includes('JA_EM_SERVICO')){setAviso(nao+'A matrícula '+m.split(' ').pop()+' já está em uma entrada aberta.');await carregar();setP(1)}else setAviso(nao+(m.includes('FIM_PASSADO')?'A hora final já passou.':m))}setIndo(false)};
  const campo=(k,r,t)=>html`<${Campo} def=${[k,r,t]} v=${f[k]} set=${set}/>`;
- const resumo=[['Data',f.data.split('-').reverse().join('/')],['Turno',f.turno],['Tipo',f.tipo],['Área',f.area],['Horário',f.ini+' às '+f.fim+' ('+horas(ini,fimD)+')'],['Equipe',nomes(f)],['Rádio/HT',f.radio||'Não informado'],['Viatura',viatura||pe],['Km inicial',viatura?f.km:'-']];
+ const resumo=[['Data',f.data.split('-').reverse().join('/')],['Grupamento',f.grupamento],['Turno',f.turno+' · '+f.regime],['Tipo',f.tipo],['Área',f.area],['Horário',f.ini+' às '+f.fim+' ('+horas(ini,fimD)+')'],['Equipe',nomes(f)],['Rádio/HT',f.radio||'Não informado'],['Viatura',viatura||pe],['Km inicial',viatura?f.km:'-']];
  const tela=c=>html`<div className="max-w-xl mx-auto p-3 space-y-3" style=${{paddingTop:'calc(12px + env(safe-area-inset-top,0px))'}}><div className="flex justify-between items-center bg-[#0f2a4a] text-white rounded-2xl p-3 border-b-4 border-[#c9a227]"><b>Entrada de Serviço</b><button className=${MINI} onClick=${voltar}>Voltar</button></div><p role="alert" className="font-bold text-red-700">${aviso}</p>${c}</div>`;
- if(feito)return tela(html`<div className=${CAIXA}><h2 className="font-extrabold text-xl mb-2">✓ Entrada confirmada</h2><p className="mb-3">Entrada nº ${String(feito).padStart(6,'0')}</p><button className=${AZUL} onClick=${voltar}>Ir para o início</button></div>`);
-                          if(serv)return tela(html`<div className="space-y-3"><p className="font-bold">Você já tem uma entrada aberta (nº ${serv.numero}).</p><${CartaoServico} u=${u} serv=${serv} carregar=${carregar}/></div>`);
-  return tela(html`<div className="space-y-3"><p className="font-bold">Etapa ${p} de 4: ${['Serviço','Equipe','Viatura','Conferência'][p-1]}</p>
-  ${p===1&&html`<div>${campo('data','DATA *','date')}${campo('turno','TURNO *',['Manhã','Tarde','Noite','Madrugada'])}${campo('tipo','TIPO DE SERVIÇO *',['Patrulhamento','Posto fixo','Trânsito','Evento','Administrativo','Outro'])}${campo('area','ÁREA DE ATUAÇÃO *',F1.find(d=>d[0]==='bairro')[2])}${campo('ini','HORA INICIAL *','time')}${campo('fim','HORA FINAL PREVISTA *','time')}
+ if(feito)return tela(html`<div className=${CAIXA}><h2 className="font-extrabold text-xl mb-2">✓ Entrada confirmada</h2><p className="mb-3">Entrada nº ${String(feito).padStart(6,'0')}</p>
+  <p role="status" className="font-bold mb-3">${FIM_ESCALA[copiado]}</p>
+  ${(copiado==='semcopia'||copiado==='falhou')&&html`<textarea aria-label="Texto da escala" className="in mb-3" rows="14" readOnly value=${escala} onClick=${e=>e.target.select()}></textarea>`}
+  <button className="w-full min-h-[54px] rounded-2xl font-extrabold mb-3" style=${{background:'#12703d',color:'#fff'}} onClick=${async()=>setCopiado(await compartilharTexto(escala))}>Compartilhar no WhatsApp</button>
+  <button className=${MINI+' w-full mb-3'} onClick=${async()=>setCopiado(await copiarTexto(escala)?'copia':'semcopia')}>Copiar texto de novo</button><button className=${AZUL} onClick=${voltar}>Ir para o início</button></div>`);
+ if(serv)return tela(html`<div className="space-y-3"><p className="font-bold">Você já tem uma entrada aberta (nº ${serv.id}).</p><${CartaoServico} u=${u} serv=${serv} carregar=${carregar}/></div>`);
+ if(p===5)return html`<div role="dialog" aria-label="Escala Pronta para o WhatsApp" className="fixed inset-0 z-30 p-3" style=${{display:'flex',flexDirection:'column',justifyContent:'center',background:'rgba(15,23,42,.6)',paddingTop:'calc(16px + env(safe-area-inset-top,0px))',paddingBottom:'calc(16px + env(safe-area-inset-bottom,0px))'}}><div className="bg-white rounded-2xl w-full max-w-xl mx-auto shadow-lg" style=${{overflow:'hidden',display:'flex',flexDirection:'column',maxHeight:'100%'}}>
+  <div className="p-3 shrink-0" style=${{background:'#effdf4',borderBottom:'1px solid #dfe5e9'}}><h2 className="font-extrabold text-lg">🛡️ Escala Pronta para o WhatsApp</h2><p className="text-sm text-slate-600 mt-1">Os botões registram a entrada de serviço. Depois é só enviar a escala no grupo da Guarda.</p></div>
+  <div className="p-3 overflow-auto" style=${{minHeight:0}}><pre className="whitespace-pre-wrap break-words font-sans p-3 rounded-xl" style=${{background:'#f8fafc',border:'1px solid #e2e8f0',color:'#334155',fontSize:'14px',lineHeight:'1.55',userSelect:'text'}}>${escala}</pre></div>
+  <div className="p-3 space-y-2 shrink-0" style=${{background:'#f8fafc',borderTop:'1px solid #e2e8f0'}}>${aviso&&html`<p role="alert" className="font-bold text-red-700 break-words">${aviso}</p>`}
+   <button className="w-full min-h-[54px] rounded-xl font-extrabold" style=${{background:'#12703d',color:'#fff'}} disabled=${indo} onClick=${()=>concluir(true)}>Compartilhar no WhatsApp</button>
+   <button className="w-full min-h-[54px] rounded-xl font-extrabold" style=${{background:'#ffb703',color:'#14532d'}} disabled=${indo} onClick=${()=>concluir(false)}>📋 Copiar texto e concluir ➔</button>
+   <button className=${MINI+' bg-white w-full'} disabled=${indo} onClick=${()=>{setAviso('');setP(4)}}>Voltar e corrigir</button></div></div></div>`;
+ return tela(html`<div className=${CAIXA}><p className="font-extrabold mb-3">Etapa ${p} de 4: ${['Serviço','Equipe','Viatura','Conferência'][p-1]}</p>
+  ${p===1&&html`<div>${campo('data','DATA *','date')}${campo('grupamento','GRUPAMENTO / EQUIPE (ex.: ROMU, PATRULHA) *')}${campo('turno','TURNO *',['Manhã','Tarde','Noite','Madrugada'])}${campo('regime','TURNO DE 12 OU 24 HORAS *',['12HRS','24HRS'])}${campo('tipo','TIPO DE SERVIÇO *',['Patrulhamento','Posto fixo','Trânsito','Evento','Administrativo','Outro'])}${campo('area','ÁREA DE ATUAÇÃO *',F1.find(d=>d[0]==='bairro')[2])}${campo('ini','HORA INICIAL *','time')}${campo('fim','HORA FINAL PREVISTA *','time')}
    ${f.fim&&f.ini&&html`<p className="font-bold mb-3">Duração: ${horas(ini,fimD)}${fimD.getDate()!==ini.getDate()?' (termina no dia seguinte)':''}</p>`}</div>`}
-  ${p===2&&html`<div>${f.equipe.map(x=>html`<div key=${x.m} className="flex justify-between items-center py-2 border-b border-slate-100"><span>${x.n} (${x.m})${x.m===u.mat?' · responsável':''}</span>${x.m!==u.mat&&html`<button aria-label="Remover" className=${MINI} onClick=${()=>set('equipe',f.equipe.filter(y=>y.m!==x.m))}>X</button>`}</div>`)}
-   <select className="in my-3" aria-label="Adicionar agente" value="" onChange=${e=>{const a=ags.find(x=>x.matricula===e.target.value);if(a)set('equipe',[...f.equipe,{m:a.matricula,n:a.nome_guerra}])}}><option value="">+ Adicionar agente</option>${ags.filter(a=>!f.equipe.some(x=>x.m===a.matricula)).map(a=>html`<option key=${a.matricula} value=${a.matricula}>${a.nome_guerra} (${a.matricula})</option>`)}</select>${campo('radio','RÁDIO / HT (opcional)')}</div>`}
-  ${p===3&&html`<div>${campo('vtr','VIATURA *',[pe,...vtrs.map(v=>v.prefixo),'Outra viatura'])}${f.vtr==='Outra viatura'&&campo('outra','PREFIXO DA VIATURA *')}${viatura!==null&&f.vtr&&html`<label className="block mb-3"><span className="block text-xs font-bold mb-1">QUILOMETRAGEM INICIAL *</span><input className="in" inputMode="numeric" value=${f.km||''} onChange=${e=>set('km',e.target.value.replace(/\D/g,''))}/></label>`}
+  ${p===2&&html`<div>${f.equipe.map(x=>html`<div key=${x.m} className="border border-slate-200 rounded-xl p-3 mb-3"><div className="flex justify-between items-center mb-2"><span>${x.n} (${x.m})${x.m===u.mat?' · responsável':''}</span>${x.m!==u.mat&&html`<button aria-label="Remover" className=${MINI} onClick=${()=>set('equipe',f.equipe.filter(y=>y.m!==x.m))}>X</button>`}</div>
+    <label className="block mb-3"><span className="block text-xs font-bold mb-1">FUNÇÃO NA EQUIPE</span><select className="in" value=${x.fn} onChange=${e=>membro(x.m,'fn',e.target.value)}>${POSTOS.map(([k,r])=>html`<option key=${k} value=${k}>${r}</option>`)}</select></label>
+    <${Campo} def=${['cargo','CARGO NA GUARDA']} v=${x.cargo} set=${(k,v)=>membro(x.m,k,v)}/><${Campo} def=${['tel','TELEFONE','tel','(88) 99999-9999']} v=${x.tel} set=${(k,v)=>membro(x.m,k,MASCARA.whatsapp(v))}/></div>`)}
+   <select className="in my-3" aria-label="Adicionar agente" value="" onChange=${e=>{const a=ags.find(x=>x.matricula===e.target.value);if(a){set('equipe',[...f.equipe,{m:a.matricula,n:a.nome_guerra,fn:f.equipe.some(x=>x.fn==='MOT')?'PAT':'MOT',cargo:'GCM',tel:''}]);buscarTel(a.matricula)}}}><option value="">+ Adicionar agente</option>${ags.filter(a=>!f.equipe.some(x=>x.m===a.matricula)).map(a=>html`<option key=${a.matricula} value=${a.matricula}>${a.nome_guerra} (${a.matricula})</option>`)}</select>${campo('radio','RÁDIO / HT (opcional)')}</div>`}
+  ${p===3&&html`<div>${campo('vtr','VIATURA *',[pe,...vtrs.map(v=>v.prefixo),'Outra viatura'])}${f.vtr==='Outra viatura'&&campo('outra','PREFIXO DA VIATURA *')}${viatura!==null&&f.vtr&&html`<label className="block mb-3"><span className="block text-xs font-bold mb-1">QUILOMETRAGEM INICIAL *</span><input className="in" inputMode="numeric" value=${f.km||''} onChange=${e=>set('km',e.target.value.replace(/\D/g,''))}/></label>`}${viatura&&html`<label className="block mb-3"><span className="block text-xs font-bold mb-1">PRÓXIMA TROCA DE ÓLEO (KM)</span><input className="in" inputMode="numeric" value=${f.oleo||''} onChange=${e=>set('oleo',e.target.value.replace(/\D/g,''))}/></label>`}${viatura&&campo('saldo','SALDO DO CARTÃO (vazio = S/A)')}${campo('tablet','TABLET *',['Presente','Ausente'])}
    <label className="block text-xs font-bold">FOTO DA VIATURA OU DO POSTO (opcional)<input type="file" accept="image/*" className="block w-full mt-1" onChange=${async e=>{const x=e.target.files[0];if(x)try{set('foto',await fotoMenor(x))}catch(z){setAviso('Não foi possível ler a foto.')}}}/></label>${f.foto&&html`<img src=${f.foto} alt="Prévia" className="h-32 mt-2"/>`}</div>`}
   ${p===4&&html`<div>${resumo.map(([r,v])=>html`<p key=${r} className="py-1 border-b border-slate-100 break-words"><b>${r}:</b> ${v}</p>`)}${f.foto&&html`<img src=${f.foto} alt="Foto" className="h-32 mt-2"/>`}</div>`}
-  <div className="grid grid-cols-2 gap-2 mt-3">${p>1?html`<button className=${MINI} onClick=${()=>{setAviso('');setP(p-1)}}>Anterior</button>`:html`<span></span>`}<button className=${AZUL} disabled=${indo} onClick=${p===4?salvar:avancar}>${p===4?'Confirmar entrada':'Próximo'}</button></div></div>`)}
+  <div className="grid grid-cols-2 gap-2 mt-3">${p>1?html`<button className=${MINI} onClick=${()=>{setAviso('');setP(p-1)}}>Anterior</button>`:html`<span></span>`}<button className=${AZUL} disabled=${indo} onClick=${avancar}>${p===4?'Continuar':'Próximo'}</button></div></div>`)}
 function Efetivo(){const[on,setOn]=useState(null),[hist,setHist]=useState([]),[data,setData]=useState(''),[turno,setTurno]=useState(''),[ag,setAg]=useState(''),[aviso,setAviso]=useState(''),[fotos,setFotos]=useState({}),[vt,setVt]=useState(''),[vtrs,setVtrs]=useState([]);
  const carregar=async()=>{try{await rpc('encerrar_vencidas');const get=async q=>(await api(q)).json(),base='entradas_servico?select='+COLS+',relatorios(count)';
    setOn(await get(base+'&encerrado_em=is.null&order=inicio'));setHist(await get(base+'&order=inicio.desc&limit=500'+(data?'&data=eq.'+data:'')+(turno?'&turno=eq.'+encodeURIComponent(turno):'')));setVtrs(await get('viaturas?select=prefixo&order=prefixo'));setAviso('')}catch(e){setAviso(erroDe(e))}};
  useEffect(()=>{carregar();const t=setInterval(carregar,15000);return()=>clearInterval(t)},[data,turno]);
  const viatura=async(q,op)=>{try{await api(q,op);setVt('');await carregar()}catch(e){setAviso(erroDe(e))}};
-                    const item=e=>html`<div key=${e.id} className=${CAIXA+' text-sm break-words'}><b>Nº ${e.numero} · ${e.turno} · ${e.area}</b><p>${e.tipo} · ${vtr(e)}${e.radio?' · HT '+e.radio:''}</p><p>Equipe: ${nomes(e)}</p><p>Entrada: ${dh(e.inicio)}${e.encerrado_em?' · Saída: '+dh(e.encerrado_em)+(e.encerramento?' ('+e.encerramento+')':''):''}</p>
+ const item=e=>html`<div key=${e.id} className=${CAIXA+' text-sm break-words'}><b>Nº ${e.id} · ${e.turno} · ${e.area}</b><p>${e.tipo} · ${vtr(e)}${e.radio?' · HT '+e.radio:''}</p><p>Equipe: ${nomes(e)}</p><p>Entrada: ${dh(e.inicio)}${e.encerrado_em?' · Saída: '+dh(e.encerrado_em)+' ('+e.encerramento+')':''}</p>
   <p>Duração: ${horas(e.inicio,e.encerrado_em||new Date())} · Km: ${e.km_final!==null?e.km_final-e.km_inicial:e.viatura?'sem km final':'-'} · Ocorrências: ${e.relatorios?.[0]?.count??0}</p>
   ${fotos[e.id]===undefined?html`<button className="underline min-h-[44px]" onClick=${async()=>{try{const[x]=await(await api('entradas_servico?select=foto&id=eq.'+e.id)).json();setFotos(a=>({...a,[e.id]:x.foto}))}catch(z){setAviso(erroDe(z))}}}>Ver foto</button>`:fotos[e.id]?html`<img src=${fotos[e.id]} alt="Foto do serviço" className="mt-2"/>`:html`<p>Sem foto.</p>`}</div>`;
  const lista=hist.filter(e=>limpa(nomes(e)).includes(limpa(ag)));
  return html`<div className="space-y-2"><p className="font-bold text-red-700">${aviso}</p><h3 className="font-extrabold">Em serviço agora (${on?on.length:'...'})</h3>${on&&(on.length?on.map(item):html`<p className="text-sm">Ninguém em serviço.</p>`)}
   <h3 className="font-extrabold pt-3">Histórico de entradas</h3><input className="in" type="date" aria-label="Data" value=${data} onChange=${e=>setData(e.target.value)}/><select className="in" aria-label="Turno" value=${turno} onChange=${e=>setTurno(e.target.value)}><option value="">Todos os turnos</option>${['Manhã','Tarde','Noite','Madrugada'].map(t=>html`<option key=${t}>${t}</option>`)}</select><input className="in" aria-label="Agente" placeholder="Agente (nome ou matrícula)" value=${ag} onChange=${e=>setAg(e.target.value)}/>${lista.map(item)}
   <div className=${CAIXA}><h3 className="font-extrabold mb-2">Viaturas cadastradas</h3>${vtrs.map(v=>html`<div key=${v.prefixo} className="flex justify-between py-1"><span>${v.prefixo}</span><button className=${MINI} onClick=${()=>viatura('viaturas?prefixo=eq.'+encodeURIComponent(v.prefixo),{method:'DELETE'})}>Remover</button></div>`)}<input className="in my-2" aria-label="Novo prefixo" placeholder="Prefixo" value=${vt} onChange=${e=>setVt(e.target.value)}/><button className=${AZUL} onClick=${()=>vt.trim()&&viatura('viaturas',{method:'POST',body:JSON.stringify({prefixo:vt.trim()})})}>Adicionar viatura</button></div></div>`}
+function Numeracao(){const ano=new Date().getFullYear(),[l,setL]=useState(null),[erro,setErro]=useState('');
+ const buscar=async()=>{setErro('');try{setL(await(await api('relatorios?select=id,numero,seq,matricula,criado_em&ano=eq.'+ano+'&order=seq.desc&limit=10')).json())}catch(e){setErro(motivo(e)+' Não foi possível carregar a numeração.')}};
+ useEffect(()=>{buscar()},[]);
+ const u=l&&l[0]?l[0].seq:0;
+ return html`<div className="space-y-2">${erro&&html`<p role="alert" className="text-sm font-bold text-red-700 break-words">${erro}</p>`}
+  <button className=${MINI+' bg-white w-full'} onClick=${buscar}>${l===null&&!erro?'Carregando...':'Atualizar numeração'}</button>
+  ${l&&html`<div className=${CAIXA}><p className="text-sm font-bold">Próximo número previsto</p><p className="text-5xl font-extrabold">${String(u+1).padStart(3,'0')}/${ano}</p><p className="text-sm">O banco gera o número quando o relatório é salvo e nunca o repete. Se o último relatório foi apagado, o próximo pode ser maior que o previsto.</p></div>
+  <div className=${CAIXA}><h3 className="font-extrabold mb-2">Últimos números emitidos</h3>${l.length?l.map(r=>html`<div key=${r.id} className="flex justify-between gap-3 py-1 border-b border-slate-100"><b>${r.numero}</b><span className="text-sm">${dh(r.criado_em)} · ${r.matricula}</span></div>`):html`<p className="text-sm">Nenhum relatório neste ano.</p>`}</div>`}</div>`}
 function Painel({u,modo,voltar}){const cmd=modo==='painel',br=PADRAO;
  const[aba,setAba]=useState('rel'),[q,setQ]=useState(''),[data,setData]=useState(''),[ver,setVer]=useState(null),[us,setUs]=useState({}),[sol,setSol]=useState([]),[msg,setMsg]=useState(''),[n,setN]=useState({perfil:'Agente'});
  useEffect(()=>{usuarios().then(setUs)},[]);
@@ -490,7 +654,8 @@ function Painel({u,modo,voltar}){const cmd=modo==='painel',br=PADRAO;
   try{await sincronizar(u.mat)}catch(e){}
   try{setRem(await(await api('relatorios?select=id,criado_em,matricula,dados,numero,uid_local&order=criado_em.desc')).json())}catch(e){setErro(motivo(e)+' Não foi possível carregar os relatórios.');setRem([])}};
  useEffect(()=>{buscar()},[]);
- const[editar,setEditar]=useState(null);
+ const[editar,setEditar]=useState(null),[ciente,setCiente]=useState(false);
+ const comLgpd=fn=>async()=>{if(!ver.s)return setMsg('Este registro não tem os campos separados, então não pode ser mascarado nem compartilhado.');if(!ciente)return setMsg('Marque a ciência da LGPD antes de gerar ou compartilhar.');setMsg(await fn())};
  const[del,setDel]=useState(null),podeApagar=FIXOS.includes(u.mat)&&SB?.mat===u.mat;
  // return=representation: se as regras bloquearem, o servidor responde sem erro e com lista vazia
  const apagar=async id=>{setDel(null);setMsg('Apagando...');
@@ -515,17 +680,18 @@ function Painel({u,modo,voltar}){const cmd=modo==='painel',br=PADRAO;
  return html`<div className="max-w-xl mx-auto p-3 space-y-3" style=${{paddingTop:'calc(12px + env(safe-area-inset-top,0px))'}}>
   <div className="flex justify-between items-center bg-[#0f2a4a] text-white rounded-2xl p-3 border-b-4 border-[#c9a227]"><b>${cmd?'Painel do Comandante':'Meus Relatórios'}</b><button className=${MINI} onClick=${ver?()=>setVer(null):voltar}>Voltar</button></div>
   ${msg&&html`<p role="status" className="p-3 rounded-xl bg-[#c9a227] font-bold">${msg}</p>`}
-  ${ver?html`<div className=${card}><pre className="whitespace-pre-wrap break-words text-sm font-sans mb-3">${ver.texto}</pre><div className="space-y-2"><button className=${AZUL} onClick=${async()=>setMsg(await baixar(ver.s,br))}>BAIXAR PDF</button><button className=${AZUL} onClick=${()=>setMsg(enviar(ver.texto))}>REENVIAR NO WHATSAPP</button>${ver.mat===u.mat&&ver.s&&html`<button className=${AZUL} onClick=${()=>{if(editar!==ver.id){setEditar(ver.id);return setMsg('Editar substitui o rascunho atual. Toque em confirmar para continuar.')}
-   gravar('rfgcm-num-'+ver.s.uid,ver.numero);if(gravar(KEY+'-'+u.mat,{...ver.s,ok:false}))voltar();else setMsg('Não foi possível abrir para edição.')}}>${editar===ver.id?'CONFIRMAR EDIÇÃO':'EDITAR'}</button>`}</div></div>`:html`<div className="space-y-3">
+  ${ver?html`<div className=${card}><pre className="whitespace-pre-wrap break-words text-sm font-sans mb-3">${ver.texto}</pre><label className=${'flex gap-3 p-3 mb-3 rounded-xl border '+(false?'bad':'border-slate-200')}><input type="checkbox" className="w-7 h-7 shrink-0 accent-[#0f2a4a]" checked=${ciente} onChange=${e=>setCiente(e.target.checked)}/><span>Estou ciente de que o documento contém dados pessoais protegidos pela LGPD, conferi o histórico e vou compartilhá-lo somente com quem tem dever funcional.</span></label><div className="space-y-2"><button className=${AZUL} onClick=${comLgpd(()=>baixar(ver.s,br))}>BAIXAR PDF</button><button className=${AZUL} onClick=${comLgpd(()=>enviar(texto(ver.s,true)))}>REENVIAR NO WHATSAPP</button>${ver.mat===u.mat&&ver.s&&html`<button className=${AZUL} onClick=${()=>{if(editar!==ver.id){setEditar(ver.id);return setMsg('Editar substitui o rascunho atual. Toque em confirmar para continuar.')}
+   gravar('rfgcm-num-'+ver.s.uid,ver.numero);if(gravar(KEY+'-'+u.mat,{...ver.s,ok:false,lgpd:false}))voltar();else setMsg('Não foi possível abrir para edição.')}}>${editar===ver.id?'CONFIRMAR EDIÇÃO':'EDITAR'}</button>`}</div></div>`:html`<div className="space-y-3">
   ${cmd&&html`<div className="grid grid-cols-2 gap-2">${[['Relatórios Hoje',todos.filter(r=>dia(r.quando)===hoje).length],['Relatórios no Mês',todos.filter(r=>dia(r.quando).slice(0,7)===hoje.slice(0,7)).length],['Agentes Cadastrados',ags.length],['Solicitações de Senha',sol.length]].map(([r,v])=>html`<div key=${r} className=${card+' border-t-4 border-[#c9a227]'}><b className="text-2xl">${v}</b><div className="text-xs font-bold">${r}</div></div>`)}</div>
-  <div className="grid grid-cols-2 gap-2">${[['rel','Relatórios'],['ag','Agentes'],['sol','Solicitações'],['log','Registro'],['gest','Gestão Operacional'],['efet','Efetivo em serviço']].map(([k,r])=>html`<button key=${k} className=${MINI+(k==='gest'||k==='efet'?' col-span-2':'')+(aba===k?' bg-[#0f2a4a] text-white':' bg-white')} onClick=${()=>{setAba(k);setMsg('')}}>${r}</button>`)}</div>`}
+  <div className="grid grid-cols-2 gap-2">${[['rel','Relatórios'],['ag','Agentes'],['sol','Solicitações'],['log','Registro'],['gest','Gestão Operacional'],['efet','Efetivo em serviço'],['num','Painel do número']].map(([k,r])=>html`<button key=${k} className=${MINI+(k==='gest'||k==='efet'||k==='num'?' col-span-2':'')+(aba===k?' bg-[#0f2a4a] text-white':' bg-white')} onClick=${()=>{setAba(k);setMsg('')}}>${r}</button>`)}</div>`}
   ${aba==='rel'&&html`<div className="space-y-2">${erro&&html`<p role="alert" className="text-sm font-bold text-red-700">${erro}</p>`}<button className=${MINI+' bg-white w-full'} onClick=${buscar}>${rem===null?'Carregando...':'Atualizar lista'}</button><input className="in" aria-label="Buscar" placeholder="Natureza, local, agente ou nº" value=${q} onChange=${e=>setQ(e.target.value)}/><input className="in" type="date" aria-label="Data" value=${data} onChange=${e=>setData(e.target.value)}/>
-   ${lista.length?lista.map(r=>html`<div key=${r.id} className=${card}><button className="w-full text-left" onClick=${()=>{setVer(r);setMsg('')}}><b>${r.natureza||'Natureza não informada'}</b><div className="text-sm">${r.local||'Local não informado'} · Nº ${r.numero||'-'}</div><div className="text-xs text-slate-600">${new Date(r.quando).toLocaleString('pt-BR')} · ${r.nome} (${r.mat})</div></button>
+   ${lista.length?lista.map(r=>html`<div key=${r.id} className=${card}><button className="w-full text-left" onClick=${()=>{setVer(r);setCiente(false);setMsg('')}}><b>${r.natureza||'Natureza não informada'}</b><div className="text-sm">${r.local||'Local não informado'} · Nº ${r.numero||'-'}</div><div className="text-xs text-slate-600">${new Date(r.quando).toLocaleString('pt-BR')} · ${r.nome} (${r.mat})</div></button>
     ${podeApagar&&(del===r.id?html`<div className="flex flex-wrap items-center gap-2 mt-2"><b className="text-sm w-full">Apagar este relatório? Não dá para desfazer.</b><button className=${MINI+' bg-red-700 text-white'} onClick=${()=>apagar(r.id)}>Apagar</button><button className=${MINI} onClick=${()=>setDel(null)}>Cancelar</button></div>`:html`<div className="text-right"><button aria-label="Apagar relatório" className="w-11 h-11 rounded-full bg-red-50 text-xl" onClick=${()=>setDel(r.id)}>🗑️</button></div>`)}</div>`):html`<p className="text-center text-sm">Nenhum relatório encontrado.</p>`}</div>`}
   ${aba==='ag'&&html`<${Agentes} ags=${ags} recarregar=${carregarBase} pode=${pode} redefinida=${redefinida}/>`}
   ${aba==='log'&&html`<${Registro}/>`}
   ${aba==='gest'&&html`<${Gestao} u=${u}/>`}
   ${aba==='efet'&&html`<${Efetivo}/>`}
+  ${aba==='num'&&cmd&&html`<${Numeracao}/>`}
   ${aba==='sol'&&html`<div className="space-y-2"><button className=${MINI+' bg-white w-full'} onClick=${carregarBase}>Atualizar solicitações</button>${sol.length?sol.map(x=>html`<div key=${x.id} className=${card}><b>${ags.find(a=>a.matricula===x.matricula)?.nome_guerra||x.matricula}</b> · ${x.matricula}<div className="text-xs mb-2">${new Date(x.criado_em).toLocaleString('pt-BR')}</div><${Redefinir} m=${x.matricula} ok=${redefinida} aberto=${true}/></div>`):html`<p className="text-center text-sm">Nenhuma solicitação.</p>`}</div>`}
   </div>`}</div>`}
 
@@ -546,7 +712,8 @@ function Raiz(){const[mat,setMat]=useState(()=>{try{return sessionStorage.getIte
  const ir=t=>{setTela(t);window.scrollTo(0,0)};
  if(tela==='servico')return html`<${Entrada} u=${u} voltar=${()=>ir('form')}/>`;
  return tela==='form'?html`<${App} u=${u} sair=${sair} ir=${ir}/>`:html`<${Painel} u=${u} modo=${tela==='painel'&&u.perfil==='Comandante'?'painel':'meus'} voltar=${()=>ir('form')}/>`}
-ReactDOM.createRoot(document.getElementById('root')).render(html`<div><${Raiz}/><${Vigia}/></div>`);
+if([SUPABASE_URL,SUPABASE_ANON_KEY].some(x=>!x||/COLE_AQUI/.test(x)))document.getElementById('root').innerHTML='<p style="padding:20px;font-weight:700">Falta configurar SUPABASE_URL e SUPABASE_ANON_KEY no topo do script.</p>';
+else iniciarTela(html`<div><${Raiz}/><${Vigia}/></div>`,document.getElementById('root'));
 </script>
 </body>
 </html>
