@@ -422,7 +422,7 @@ function Gestao({u}){const CH='rfgcm-gestao',hoje=new Date().toLocaleDateString(
    <h1 className="text-center text-xl font-extrabold">Relatório de Gestão Operacional</h1><p className="text-center text-sm mb-3">Mês de referência: ${nomeMes(doc.mes)} · Emitido em ${new Date(doc.em).toLocaleString('pt-BR')} por ${doc.por}</p>
    <${Indicadores} r=${doc.r}/><p className="text-xs mt-3">Base: relatórios enviados ao servidor, atualizados em ${new Date(doc.atualizado).toLocaleString('pt-BR')}.</p>
    <p className="text-center mt-12">______________________________<br/>Comandante da Guarda Civil Municipal</p></div></div>`,document.body)}</div>`}
-const COLS='id,responsavel,data,turno,tipo,area,inicio,fim_previsto,equipe,radio,viatura,km_inicial,km_final,encerrado_em,encerramento';
+ const COLS='id,numero,responsavel,data,turno,tipo,area,inicio,fim_previsto,equipe,radio,viatura,km_inicial,km_final,encerrado_em,encerramento';
 const hm=d=>new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),dh=d=>new Date(d).toLocaleString('pt-BR').slice(0,17);
 const nomes=e=>e.equipe.map(x=>x.n+' ('+x.m+')').join(', '),vtr=e=>e.viatura||'A pé / Posto fixo';
 const horas=(a,b)=>{const m=Math.round((new Date(b)-new Date(a))/6e4);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
@@ -474,7 +474,7 @@ function Efetivo(){const[on,setOn]=useState(null),[hist,setHist]=useState([]),[d
    setOn(await get(base+'&encerrado_em=is.null&order=inicio'));setHist(await get(base+'&order=inicio.desc&limit=500'+(data?'&data=eq.'+data:'')+(turno?'&turno=eq.'+encodeURIComponent(turno):'')));setVtrs(await get('viaturas?select=prefixo&order=prefixo'));setAviso('')}catch(e){setAviso(erroDe(e))}};
  useEffect(()=>{carregar();const t=setInterval(carregar,15000);return()=>clearInterval(t)},[data,turno]);
  const viatura=async(q,op)=>{try{await api(q,op);setVt('');await carregar()}catch(e){setAviso(erroDe(e))}};
- const item=e=>html`<div key=${e.id} className=${CAIXA+' text-sm break-words'}><b>Nº ${e.id} · ${e.turno} · ${e.area}</b><p>${e.tipo} · ${vtr(e)}${e.radio?' · HT '+e.radio:''}</p><p>Equipe: ${nomes(e)}</p><p>Entrada: ${dh(e.inicio)}${e.encerrado_em?' · Saída: '+dh(e.encerrado_em)+' ('+e.encerramento+')':''}</p>
+                    const item=e=>html`<div key=${e.id} className=${CAIXA+' text-sm break-words'}><b>Nº ${e.numero} · ${e.turno} · ${e.area}</b><p>${e.tipo} · ${vtr(e)}${e.radio?' · HT '+e.radio:''}</p><p>Equipe: ${nomes(e)}</p><p>Entrada: ${dh(e.inicio)}${e.encerrado_em?' · Saída: '+dh(e.encerrado_em)+(e.encerramento?' ('+e.encerramento+')':''):''}</p>
   <p>Duração: ${horas(e.inicio,e.encerrado_em||new Date())} · Km: ${e.km_final!==null?e.km_final-e.km_inicial:e.viatura?'sem km final':'-'} · Ocorrências: ${e.relatorios?.[0]?.count??0}</p>
   ${fotos[e.id]===undefined?html`<button className="underline min-h-[44px]" onClick=${async()=>{try{const[x]=await(await api('entradas_servico?select=foto&id=eq.'+e.id)).json();setFotos(a=>({...a,[e.id]:x.foto}))}catch(z){setAviso(erroDe(z))}}}>Ver foto</button>`:fotos[e.id]?html`<img src=${fotos[e.id]} alt="Foto do serviço" className="mt-2"/>`:html`<p>Sem foto.</p>`}</div>`;
  const lista=hist.filter(e=>limpa(nomes(e)).includes(limpa(ag)));
