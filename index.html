@@ -95,7 +95,9 @@ function atualizarTela(){agendado=false;
   rodarEfeitos()}
  catch(e){window.mostrarFalha('Erro ao desenhar a tela: '+e.message+'. Recarregue a página.')}}
 function rodarEfeitos(){const l=EFEITOS.splice(0);for(const[c,g,fn]of l){if(c.fora)continue;if(g.l)g.l();const r=fn();g.l=typeof r==='function'?r:null}}
-const norma=v=>v===null||v===undefined||typeof v==='boolean'?{t:VAZIO,p:{}}:Array.isArray(v)?{t:GRUPO,p:{},c:v}:typeof v==='object'?v:{t:TXT,p:{},x:String(v)};
+// nenhum UUID aparece inteiro na tela: só os 8 primeiros caracteres
+const semUuid=t=>String(t).replace(/\b([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,'$1');
+const norma=v=>v===null||v===undefined||typeof v==='boolean'?{t:VAZIO,p:{}}:Array.isArray(v)?{t:GRUPO,p:{},c:v}:typeof v==='object'?v:{t:TXT,p:{},x:semUuid(v)};
 function criar(v,pai,svg){const i={v,pai,nv:pai?pai.nv+1:0,f:[],svg:svg||v.t==='svg'};
  if(v.t===TXT)i.dom=document.createTextNode(v.x);
  else if(v.t===PORTAL){i.dom=v.p.alvo;i.portal=true;filhos(i,v.c)}
@@ -197,7 +199,7 @@ function montar(s,lgpd){if(lgpd)s=mascarar(s);const PS=lgpd?DEF_LGPD(PES):PES,TS
  const L=[['c','PREFEITURA MUNICIPAL DE CRATEÚS'],['c','SECRETARIA MUNICIPAL DE SEGURANÇA PÚBLICA'],['c','GUARDA CIVIL MUNICIPAL DE CRATEÚS - CE'],['c','Rua Oscar Lopes, Nº 530 - Fátima II - CEP 63.700-300 - Crateús/CE'],['c','RELATÓRIO DE OCORRÊNCIA - GCM']];
  const campos=(defs,o)=>defs.forEach(([k,r,t])=>L.push(['t',r.replace(' *','')+': '+val(o[k],t)]));
  const grupo=(tit,nome,lista,defs)=>{L.push(['h',tit]);if(!lista.length)L.push(['t','Não informado']);lista.forEach((o,i)=>{L.push(['s',nome.toUpperCase()+' '+String(i+1).padStart(2,'0')]);campos(defs,o)})};
- L.push(['h','DADOS E EQUIPES - F1']);campos(F1.map(([k,r,t])=>[k,r,k==='natureza'?undefined:t]),{...s.f,natureza:natDe(s.f),numero:s.f.numero||'Aguardando envio ao servidor'});if(s.servico)L.push(['t','SERVIÇO: entrada nº '+s.servico.id+', turno '+s.servico.turno]);
+ L.push(['h','DADOS E EQUIPES - F1']);campos(F1.map(([k,r,t])=>[k,r,k==='natureza'?undefined:t]),{...s.f,natureza:natDe(s.f),numero:s.f.numero||'Aguardando envio ao servidor'});if(s.servico)L.push(['t','SERVIÇO: entrada nº '+semUuid(s.servico.id)+', turno '+s.servico.turno]);
  grupo('EQUIPES - F2','Equipe',s.equipes,EQ);[['AUTORES','Autor',s.aut,PS,'Nenhum informado'],['VÍTIMAS','Vítima',s.vit,PS,'Nenhuma informada'],['TESTEMUNHAS','Testemunha',s.tes,TS,'Nenhuma informada']].forEach(([tit,nome,l,defs,nada])=>l.length?grupo(tit,nome,l,defs):L.push(['s',tit+': '+nada]));L.push(['h','MATERIAIS / OBJETOS - F4']);if(!s.mat.length)L.push(['t','Não informado']);s.mat.forEach((o,i)=>L.push(['t',linhaMat(o,i)]));
  L.push(['h','HISTÓRICO DA OCORRÊNCIA - F5'],['t',val(s.hist)]);
  L.push(['h','DESFECHO - F6']);campos(F6,s.f);
@@ -262,7 +264,7 @@ function App({u,sair,ir}){
  const validar=()=>{setT(true);
   const falta=!s.f.bairro?['F1','Selecione o bairro.']:s.f.natureza==='Outro'&&!(s.f.natOutra||'').trim()?['F1','Descreva a natureza.']:s.equipes.some(e=>!(e.viatura||'').trim()||!(e.chefe||'').trim())?['F2','Preencha viatura e chefe de equipe.']:!s.f.desfecho?['F6','Selecione o desfecho.']:!s.ok?['F7','Marque a declaração.']:!s.lgpd?['F7','Marque a ciência da LGPD.']:null;
   if(falta){setMsg(falta[1]);document.getElementById(falta[0]).scrollIntoView({behavior:'smooth'});return false}return true};
- const[serv,carregarServ]=useServico(u),[perguntar,setPerguntar]=useState(false),[semServ,setSemServ]=useState(false);
+ const[serv,carregarServ,erroServ]=useServico(u),[perguntar,setPerguntar]=useState(false),[semServ,setSemServ]=useState(false);
  // ocorrência ainda não salva herda turno, equipe e viatura do serviço aberto
  useEffect(()=>{if(!serv||s.uid||s.servico?.id===serv.id)return;setS(a=>{const e=a.equipes[0]||{},outros=serv.equipe.filter(x=>x.m!==serv.responsavel),chefe=serv.equipe.find(x=>x.m===serv.responsavel);
   const nova=a.servico||!(e.viatura||e.chefe)?{viatura:vtr(serv),chefe:chefe?.n||serv.responsavel,motorista:e.motorista,ag1:outros[0]?.n,ag2:outros.slice(1).map(x=>x.n).join(', ')}:e;
@@ -290,7 +292,7 @@ function App({u,sair,ir}){
   <div className="bg-white rounded-2xl p-3 shadow-sm"><div className="flex justify-between items-center gap-2"><b className="text-sm">${u.nome} · Mat. ${u.mat}</b><button className=${MINI} onClick=${sair}>SAIR</button></div>
    <div className="flex flex-wrap gap-2 mt-2"><button className=${MINI} onClick=${()=>ir('meus')}>Meus Relatórios</button>${u.perfil==='Comandante'&&html`<button className=${MINI+' bg-[#0f2a4a] text-[#f2d675]'} onClick=${()=>ir('painel')}>Painel do Comandante</button>`}</div>
    ${ler(FK,[]).some(x=>x.mat===u.mat)&&html`<div className="mt-2 text-sm font-bold text-red-700">Há relatório aguardando envio. <button className=${MINI} onClick=${()=>situacao(u).then(setMsg)}>Enviar agora</button></div>`}</div>
-  <${CartaoServico} u=${u} serv=${serv} carregar=${carregarServ} entrar=${()=>ir('servico')}/>
+  <${CartaoServico} u=${u} serv=${serv} carregar=${carregarServ} erro=${erroServ} entrar=${()=>ir('servico')}/>
   <p className="text-xs text-center text-slate-600">${salvo?'Rascunho salvo neste aparelho.':'Este navegador não está salvando o rascunho.'}</p>
   <${Card} id="F1" t="Dados e equipes">${F1.map(d=>d[0]==='numero'?html`<label key="numero" className="block mb-3"><span className="block text-xs font-bold mb-1">${d[1]}</span><input className="in" style=${{background:'#f1f5f9'}} readOnly value=${s.f.numero||''} placeholder="Gerado automaticamente ao salvar"/>${s.uid&&html`<span className="block text-xs mt-1 font-bold">Este relatório já foi salvo ou está na fila: enviar de novo atualiza o mesmo registro. Para outra ocorrência, toque em Limpar formulário.</span>`}</label>`
    :html`<div key=${d[0]}><${Campo} def=${d} v=${s.f[d[0]]} set=${setF} erro=${d[0]==='bairro'&&tentou&&!s.f.bairro}/>${d[0]==='natureza'&&s.f.natureza==='Outro'&&html`<${Campo} def=${['natOutra','Descreva a natureza *']} v=${s.f.natOutra} set=${setF} erro=${tentou&&!(s.f.natOutra||'').trim()}/>`}</div>`)}<//>
@@ -544,19 +546,32 @@ const COLS='id,responsavel,data,turno,tipo,area,inicio,fim_previsto,equipe,radio
 const hm=d=>new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),dh=d=>new Date(d).toLocaleString('pt-BR').slice(0,17);
 const nomes=e=>e.equipe.map(x=>x.n+' ('+x.m+')').join(', '),vtr=e=>e.viatura||'A pé / Posto fixo';
 const horas=(a,b)=>{const m=Math.round((new Date(b)-new Date(a))/6e4);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+const quem=e=>{const x=e.equipe.find(p=>p.m===e.responsavel);return x&&x.n!==x.m?x.n+' ('+x.m+')':'matrícula '+e.responsavel};
 const rpc=(n,c={})=>api('rpc/'+n,{method:'POST',body:JSON.stringify(c)});
+const jaAberta=e=>{try{const d=JSON.parse(e.detalhe);return d.code==='23505'&&/idx_um_servico_por_guarda/.test([d.message,d.details].join(' '))}catch(x){return false}};
 const erroDe=e=>{try{return JSON.parse(e.detalhe).message}catch(x){return motivo(e)}};
-function useServico(u){const CH='rfgcm-servico-'+u.mat,[serv,setServ]=useState(()=>ler(CH,null));
- const carregar=async()=>{try{await rpc('encerrar_vencidas');const l=await(await api('entradas_servico?select='+COLS+'&encerrado_em=is.null')).json();const e=l.find(x=>x.equipe.some(p=>p.m===u.mat))||null;gravar(CH,e);setServ(e)}catch(x){}};
+const soMat=v=>String(v===null||v===undefined?'':v).trim().split('@')[0];
+// deixa a entrada num formato único, mesmo se a composição foi gravada de outro jeito
+function arrumarEntrada(e){let q=e.equipe;if(typeof q==='string')try{q=JSON.parse(q)}catch(x){q=[]}
+ q=(Array.isArray(q)?q:q&&typeof q==='object'?Object.values(q):[]).filter(x=>x!==null&&x!==undefined).map(x=>{if(typeof x!=='object')x={m:x};const m=soMat(x.m!==undefined?x.m:x.matricula);return{...x,m,n:x.n||x.nome_guerra||x.nome||m}});
+ return{...e,responsavel:soMat(e.responsavel),equipe:q}}
+function useServico(u){const CH='rfgcm-servico-'+u.mat,[serv,setServ]=useState(()=>{const e=ler(CH,null);return e&&arrumarEntrada(e)}),[atual,setAtual]=useState(false),[erro,setErro]=useState('');
+ const carregar=async()=>{
+  try{await rpc('encerrar_vencidas')}catch(x){} // se falhar, a consulta abaixo ainda diz o que está aberto
+  try{const l=(await(await api('entradas_servico?select='+COLS+'&encerrado_em=is.null&order=inicio.desc')).json()).map(arrumarEntrada);
+   const e=l.find(x=>x.responsavel===u.mat)||l.find(x=>x.equipe.some(p=>p.m===u.mat))||null;gravar(CH,e);setServ(e);setAtual(true);setErro('')}
+  catch(x){setAtual(false);setErro('Não foi possível conferir seu serviço agora. '+motivo(x))}};
  useEffect(()=>{carregar();const t=setInterval(carregar,60000);return()=>clearInterval(t)},[u.mat]);
- return[serv&&new Date(serv.fim_previsto)>new Date()?serv:null,carregar]}
-function CartaoServico({u,serv,carregar,entrar}){const[fim,setFim]=useState(false),[km,setKm]=useState(''),[aviso,setAviso]=useState('');
+ return[serv&&(atual||new Date(serv.fim_previsto)>new Date())?serv:null,carregar,erro]}
+function CartaoServico({u,serv,carregar,entrar,erro}){const[fim,setFim]=useState(false),[km,setKm]=useState(''),[aviso,setAviso]=useState('');
  const encerrar=async()=>{if(serv.viatura&&(km===''||+km<serv.km_inicial))return setAviso('Informe a quilometragem final, maior ou igual a '+serv.km_inicial+'.');
   try{await rpc('encerrar_servico',{p_id:serv.id,p_km:serv.viatura?+km:null});setAviso('Serviço encerrado.'+(serv.viatura?' Rodados: '+(+km-serv.km_inicial)+' km.':''));setFim(false);setKm('');await carregar()}catch(e){setAviso(erroDe(e))}};
  return html`<div className=${CAIXA}><h2 className="font-extrabold text-lg">Meu serviço</h2>
-  <p className="mb-2">${serv?'Em serviço desde '+hm(serv.inicio)+', turno '+serv.turno+', viatura '+vtr(serv):'Fora de serviço'}</p><p role="status" className="text-sm font-bold mb-2">${aviso}</p>
+  <p className="mb-2">${serv?'Em serviço desde '+hm(serv.inicio)+', turno '+serv.turno+', viatura '+vtr(serv):'Fora de serviço'}</p>
+  ${serv&&html`<div className="text-sm mb-2 break-words"><p><b>Entrada:</b> ${dh(serv.inicio)} · <b>Previsão de saída:</b> ${dh(serv.fim_previsto)}</p><p><b>Equipe:</b> ${nomes(serv)}</p><p><b>Registrada por:</b> ${quem(serv)}${serv.responsavel===u.mat?' - você':''}</p></div>`}
+  ${erro&&html`<p className="text-sm font-bold text-red-700 mb-2 break-words">${erro}</p>`}<p role="status" className="text-sm font-bold mb-2">${aviso}</p>
   ${!serv?html`<button className=${AZUL} onClick=${entrar}>Registrar entrada de serviço</button>`
-  :serv.responsavel!==u.mat?html`<p className="text-sm">Somente o responsável (${serv.responsavel}) encerra este serviço.</p>`
+  :serv.responsavel!==u.mat?html`<p className="text-sm">Você está na composição desta equipe. Quem encerra o serviço é ${quem(serv)}, que registrou a entrada.</p>`
   :!fim?html`<button className=${AZUL} onClick=${()=>{setAviso('');setFim(true)}}>Encerrar serviço</button>`
   :html`<div>${serv.viatura&&html`<input className="in mb-2" inputMode="numeric" aria-label="Quilometragem final" placeholder=${'Km final (inicial '+serv.km_inicial+')'} value=${km} onChange=${e=>setKm(e.target.value.replace(/\D/g,''))}/>`}<div className="grid grid-cols-2 gap-2"><button className=${AZUL} onClick=${encerrar}>Confirmar</button><button className=${MINI} onClick=${()=>setFim(false)}>Cancelar</button></div></div>`}</div>`}
 const fotoMenor=file=>new Promise((ok,no)=>{const url=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.6))};i.onerror=no;i.src=url});
@@ -581,7 +596,7 @@ const FIM_ESCALA={copia:'Texto copiado. Agora é só colar no WhatsApp.',semcopi
 function Entrada({u,voltar}){const[serv,carregar]=useServico(u),agora=new Date();
  const[p,setP]=useState(1),[aviso,setAviso]=useState(''),[ags,setAgs]=useState([]),[vtrs,setVtrs]=useState([]),[feito,setFeito]=useState(null),[indo,setIndo]=useState(false);
  const[f,setF]=useState({data:agora.toLocaleDateString('sv'),ini:hm(agora),equipe:[{m:u.mat,n:u.nome,fn:'CMD',cargo:'GCM',tel:''}]}),set=(k,v)=>setF(a=>({...a,[k]:v}));
- const[copiado,setCopiado]=useState(null),[escala,setEscala]=useState('');
+ const[copiado,setCopiado]=useState(null),[escala,setEscala]=useState(''),[aberta,setAberta]=useState(false),[nota,setNota]=useState('');
  const membro=(m,k,v)=>setF(a=>({...a,equipe:a.equipe.map(x=>x.m===m?{...x,[k]:v}:x)}));
  // o banco só devolve o telefone que esta matrícula pode ver; os demais são digitados
  const buscarTel=async m=>{try{const[x]=await(await api('agentes?select=whatsapp&matricula=eq.'+m)).json();if(x?.whatsapp)setF(a=>({...a,equipe:a.equipe.map(y=>y.m===m&&!y.tel?{...y,tel:x.whatsapp}:y)}))}catch(e){}};
@@ -594,26 +609,30 @@ function Entrada({u,voltar}){const[serv,carregar]=useServico(u),agora=new Date()
   if(p===3){if(!f.vtr||(f.vtr!==pe&&!viatura))return setAviso('Escolha a viatura ou A pé / Posto fixo.');if(viatura&&!/^\d+$/.test(f.km||''))return setAviso('Informe a quilometragem inicial.');if(!f.tablet)return setAviso('Informe se o tablet está presente ou ausente.')}
   if(p===4)setEscala(textoEscala(f,viatura));setP(p+1);window.scrollTo(0,0)};
  // copia dentro do toque (exigência do Android) e registra; a cópia nunca impede o registro
- const concluir=async zap=>{if(indo)return;setIndo(true);setAviso('Salvando...');const copia=zap?null:copiarTexto(escala);
+ const JA={copia:'Texto copiado. Agora é só colar no WhatsApp.',semcopia:'A cópia automática falhou. Toque no texto, segure e escolha Copiar.',ok:'Escolha o grupo ou contato e toque em enviar no WhatsApp.',cancelado:'O compartilhamento foi fechado. Você pode tentar de novo.',falhou:'O WhatsApp não abriu. Use o botão de copiar.'};
+ const concluir=async zap=>{if(indo)return;
+  if(aberta){setNota(JA[zap?await compartilharTexto(escala):await copiarTexto(escala)?'copia':'semcopia']);return}
+  setIndo(true);setAviso('Salvando...');const copia=zap?null:copiarTexto(escala);
   const equipe=f.equipe.map(({m,n,fn,cargo})=>({m,n,fn,cargo}));equipe[0].escala={grupamento:lim(f.grupamento),regime:f.regime,oleo:viatura&&f.oleo||null,saldo:viatura&&f.saldo||null,tablet:f.tablet};
   try{const[e]=await(await api('entradas_servico?select=id',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({responsavel:u.mat,data:f.data,turno:f.turno,tipo:f.tipo,area:f.area,inicio:ini.toISOString(),fim_previsto:fimD.toISOString(),equipe,radio:f.radio||null,viatura,km_inicial:viatura?+f.km:null,foto:f.foto||null})})).json();setCopiado(zap?'ok':await copia?'copia':'semcopia');setFeito(e.id);setAviso('');if(zap)setCopiado(await compartilharTexto(escala));await carregar()}
-  catch(e){const m=erroDe(e),nao='A entrada NÃO foi registrada. ';if(m.includes('JA_EM_SERVICO')){setAviso(nao+'A matrícula '+m.split(' ').pop()+' já está em uma entrada aberta.');await carregar();setP(1)}else setAviso(nao+(m.includes('FIM_PASSADO')?'A hora final já passou.':m))}setIndo(false)};
+  catch(e){if(jaAberta(e)){setAviso('');setAberta(true);setNota(!zap&&await copia?JA.copia:'');setIndo(false);carregar();return}
+   const m=erroDe(e),nao='A entrada NÃO foi registrada. ';if(m.includes('JA_EM_SERVICO')){setAviso(nao+'A matrícula '+m.split(' ').pop()+' já está em uma entrada aberta.');await carregar();setP(1)}else setAviso(nao+(m.includes('FIM_PASSADO')?'A hora final já passou.':m))}setIndo(false)};
  const campo=(k,r,t)=>html`<${Campo} def=${[k,r,t]} v=${f[k]} set=${set}/>`;
  const resumo=[['Data',f.data.split('-').reverse().join('/')],['Grupamento',f.grupamento],['Turno',f.turno+' · '+f.regime],['Tipo',f.tipo],['Área',f.area],['Horário',f.ini+' às '+f.fim+' ('+horas(ini,fimD)+')'],['Equipe',nomes(f)],['Rádio/HT',f.radio||'Não informado'],['Viatura',viatura||pe],['Km inicial',viatura?f.km:'-']];
  const tela=c=>html`<div className="max-w-xl mx-auto p-3 space-y-3" style=${{paddingTop:'calc(12px + env(safe-area-inset-top,0px))'}}><div className="flex justify-between items-center bg-[#0f2a4a] text-white rounded-2xl p-3 border-b-4 border-[#c9a227]"><b>Entrada de Serviço</b><button className=${MINI} onClick=${voltar}>Voltar</button></div><p role="alert" className="font-bold text-red-700">${aviso}</p>${c}</div>`;
- if(feito)return tela(html`<div className=${CAIXA}><h2 className="font-extrabold text-xl mb-2">✓ Entrada confirmada</h2><p className="mb-3">Entrada nº ${String(feito).padStart(6,'0')}</p>
+ if(feito)return tela(html`<div className=${CAIXA}><h2 className="font-extrabold text-xl mb-2">✓ Entrada confirmada</h2><p className="mb-3">Entrada nº ${semUuid(feito)}</p>
   <p role="status" className="font-bold mb-3">${FIM_ESCALA[copiado]}</p>
   ${(copiado==='semcopia'||copiado==='falhou')&&html`<textarea aria-label="Texto da escala" className="in mb-3" rows="14" readOnly value=${escala} onClick=${e=>e.target.select()}></textarea>`}
   <button className="w-full min-h-[54px] rounded-2xl font-extrabold mb-3" style=${{background:'#12703d',color:'#fff'}} onClick=${async()=>setCopiado(await compartilharTexto(escala))}>Compartilhar no WhatsApp</button>
   <button className=${MINI+' w-full mb-3'} onClick=${async()=>setCopiado(await copiarTexto(escala)?'copia':'semcopia')}>Copiar texto de novo</button><button className=${AZUL} onClick=${voltar}>Ir para o início</button></div>`);
- if(serv)return tela(html`<div className="space-y-3"><p className="font-bold">Você já tem uma entrada aberta (nº ${serv.id}).</p><${CartaoServico} u=${u} serv=${serv} carregar=${carregar}/></div>`);
+ if(serv&&!aberta)return tela(html`<div className="space-y-3"><p className="font-bold">Você já tem uma entrada aberta (nº ${semUuid(serv.id)}).</p><${CartaoServico} u=${u} serv=${serv} carregar=${carregar}/></div>`);
  if(p===5)return html`<div role="dialog" aria-label="Escala Pronta para o WhatsApp" className="fixed inset-0 z-30 p-3" style=${{display:'flex',flexDirection:'column',justifyContent:'center',background:'rgba(15,23,42,.6)',paddingTop:'calc(16px + env(safe-area-inset-top,0px))',paddingBottom:'calc(16px + env(safe-area-inset-bottom,0px))'}}><div className="bg-white rounded-2xl w-full max-w-xl mx-auto shadow-lg" style=${{overflow:'hidden',display:'flex',flexDirection:'column',maxHeight:'100%'}}>
-  <div className="p-3 shrink-0" style=${{background:'#effdf4',borderBottom:'1px solid #dfe5e9'}}><h2 className="font-extrabold text-lg">🛡️ Escala Pronta para o WhatsApp</h2><p className="text-sm text-slate-600 mt-1">Os botões registram a entrada de serviço. Depois é só enviar a escala no grupo da Guarda.</p></div>
+  <div className="p-3 shrink-0" style=${{background:'#effdf4',borderBottom:'1px solid #dfe5e9'}}><h2 className="font-extrabold text-lg">🛡️ Escala Pronta para o WhatsApp</h2>${aberta?html`<p role="status" className="text-sm font-bold break-words">Você já tem uma entrada de serviço aberta. A escala abaixo pode ser compartilhada normalmente.${nota?' '+nota:''}</p>`:html`<p className="text-sm text-slate-600 mt-1">Os botões registram a entrada de serviço. Depois é só enviar a escala no grupo da Guarda.</p>`}</div>
   <div className="p-3 overflow-auto" style=${{minHeight:0}}><pre className="whitespace-pre-wrap break-words font-sans p-3 rounded-xl" style=${{background:'#f8fafc',border:'1px solid #e2e8f0',color:'#334155',fontSize:'14px',lineHeight:'1.55',userSelect:'text'}}>${escala}</pre></div>
   <div className="p-3 space-y-2 shrink-0" style=${{background:'#f8fafc',borderTop:'1px solid #e2e8f0'}}>${aviso&&html`<p role="alert" className="font-bold text-red-700 break-words">${aviso}</p>`}
    <button className="w-full min-h-[54px] rounded-xl font-extrabold" style=${{background:'#12703d',color:'#fff'}} disabled=${indo} onClick=${()=>concluir(true)}>Compartilhar no WhatsApp</button>
-   <button className="w-full min-h-[54px] rounded-xl font-extrabold" style=${{background:'#ffb703',color:'#14532d'}} disabled=${indo} onClick=${()=>concluir(false)}>📋 Copiar texto e concluir ➔</button>
-   <button className=${MINI+' bg-white w-full'} disabled=${indo} onClick=${()=>{setAviso('');setP(4)}}>Voltar e corrigir</button></div></div></div>`;
+   <button className="w-full min-h-[54px] rounded-xl font-extrabold" style=${{background:'#ffb703',color:'#14532d'}} disabled=${indo} onClick=${()=>concluir(false)}>${aberta?'📋 Copiar texto':'📋 Copiar texto e concluir ➔'}</button>
+   <button className=${MINI+' bg-white w-full'} disabled=${indo} onClick=${()=>{if(aberta)return voltar();setAviso('');setP(4)}}>${aberta?'Ir para o início':'Voltar e corrigir'}</button></div></div></div>`;
  return tela(html`<div className=${CAIXA}><p className="font-extrabold mb-3">Etapa ${p} de 4: ${['Serviço','Equipe','Viatura','Conferência'][p-1]}</p>
   ${p===1&&html`<div>${campo('data','DATA *','date')}${campo('grupamento','GRUPAMENTO / EQUIPE (ex.: ROMU, PATRULHA) *')}${campo('turno','TURNO *',['Manhã','Tarde','Noite','Madrugada'])}${campo('regime','TURNO DE 12 OU 24 HORAS *',['12HRS','24HRS'])}${campo('tipo','TIPO DE SERVIÇO *',['Patrulhamento','Posto fixo','Trânsito','Evento','Administrativo','Outro'])}${campo('area','ÁREA DE ATUAÇÃO *',F1.find(d=>d[0]==='bairro')[2])}${campo('ini','HORA INICIAL *','time')}${campo('fim','HORA FINAL PREVISTA *','time')}
    ${f.fim&&f.ini&&html`<p className="font-bold mb-3">Duração: ${horas(ini,fimD)}${fimD.getDate()!==ini.getDate()?' (termina no dia seguinte)':''}</p>`}</div>`}
@@ -627,10 +646,10 @@ function Entrada({u,voltar}){const[serv,carregar]=useServico(u),agora=new Date()
   <div className="grid grid-cols-2 gap-2 mt-3">${p>1?html`<button className=${MINI} onClick=${()=>{setAviso('');setP(p-1)}}>Anterior</button>`:html`<span></span>`}<button className=${AZUL} disabled=${indo} onClick=${avancar}>${p===4?'Continuar':'Próximo'}</button></div></div>`)}
 function Efetivo(){const[on,setOn]=useState(null),[hist,setHist]=useState([]),[data,setData]=useState(''),[turno,setTurno]=useState(''),[ag,setAg]=useState(''),[aviso,setAviso]=useState(''),[fotos,setFotos]=useState({}),[vt,setVt]=useState(''),[vtrs,setVtrs]=useState([]);
  const carregar=async()=>{try{await rpc('encerrar_vencidas');const get=async q=>(await api(q)).json(),base='entradas_servico?select='+COLS+',relatorios(count)';
-   setOn(await get(base+'&encerrado_em=is.null&order=inicio'));setHist(await get(base+'&order=inicio.desc&limit=500'+(data?'&data=eq.'+data:'')+(turno?'&turno=eq.'+encodeURIComponent(turno):'')));setVtrs(await get('viaturas?select=prefixo&order=prefixo'));setAviso('')}catch(e){setAviso(erroDe(e))}};
+   setOn((await get(base+'&encerrado_em=is.null&order=inicio')).map(arrumarEntrada));setHist((await get(base+'&order=inicio.desc&limit=500'+(data?'&data=eq.'+data:'')+(turno?'&turno=eq.'+encodeURIComponent(turno):''))).map(arrumarEntrada));setVtrs(await get('viaturas?select=prefixo&order=prefixo'));setAviso('')}catch(e){setAviso(erroDe(e))}};
  useEffect(()=>{carregar();const t=setInterval(carregar,15000);return()=>clearInterval(t)},[data,turno]);
  const viatura=async(q,op)=>{try{await api(q,op);setVt('');await carregar()}catch(e){setAviso(erroDe(e))}};
- const item=e=>html`<div key=${e.id} className=${CAIXA+' text-sm break-words'}><b>Nº ${e.id} · ${e.turno} · ${e.area}</b><p>${e.tipo} · ${vtr(e)}${e.radio?' · HT '+e.radio:''}</p><p>Equipe: ${nomes(e)}</p><p>Entrada: ${dh(e.inicio)}${e.encerrado_em?' · Saída: '+dh(e.encerrado_em)+' ('+e.encerramento+')':''}</p>
+ const item=e=>html`<div key=${e.id} className=${CAIXA+' text-sm break-words'}><b>Nº ${semUuid(e.id)} · ${e.turno} · ${e.area}</b><p>${e.tipo} · ${vtr(e)}${e.radio?' · HT '+e.radio:''}</p><p>Equipe: ${nomes(e)}</p><p>Entrada: ${dh(e.inicio)}${e.encerrado_em?' · Saída: '+dh(e.encerrado_em)+' ('+e.encerramento+')':''}</p>
   <p>Duração: ${horas(e.inicio,e.encerrado_em||new Date())} · Km: ${e.km_final!==null?e.km_final-e.km_inicial:e.viatura?'sem km final':'-'} · Ocorrências: ${e.relatorios?.[0]?.count??0}</p>
   ${fotos[e.id]===undefined?html`<button className="underline min-h-[44px]" onClick=${async()=>{try{const[x]=await(await api('entradas_servico?select=foto&id=eq.'+e.id)).json();setFotos(a=>({...a,[e.id]:x.foto}))}catch(z){setAviso(erroDe(z))}}}>Ver foto</button>`:fotos[e.id]?html`<img src=${fotos[e.id]} alt="Foto do serviço" className="mt-2"/>`:html`<p>Sem foto.</p>`}</div>`;
  const lista=hist.filter(e=>limpa(nomes(e)).includes(limpa(ag)));
@@ -664,7 +683,7 @@ function Painel({u,modo,voltar}){const cmd=modo==='painel',br=PADRAO;
   catch(e){setMsg(motivo(e)+' O relatório não foi apagado.')}
   await buscar()};
  const todos=(rem||[]).map(r=>{const d=r.dados||{},f={...d.s?.f,numero:r.numero||d.s?.f?.numero},s=d.s&&{...d.s,uid:r.uid_local,f};
-  let t=d.texto||JSON.stringify(d,null,2);try{if(s)t=texto(s)}catch(e){}
+  let t=semUuid(d.texto||JSON.stringify(d,null,2));try{if(s)t=texto(s)}catch(e){}
   return{id:r.id,quando:r.criado_em,mat:r.matricula,nome:d.nome||'',natureza:natDe(f),local:f.local,numero:f.numero,texto:t,s}}).filter(r=>cmd||r.mat===u.mat),dia=d=>new Date(d).toLocaleDateString('sv'),hoje=dia(Date.now());
  const lista=todos.filter(r=>(!data||dia(r.quando)===data)&&[r.natureza,r.local,r.mat,r.nome,r.numero].join(' ').toLowerCase().includes(q.toLowerCase()));
  const salvarUs=x=>{setUs({...x});if(!gravar(UK,x))setMsg('Não foi possível salvar neste navegador.')};
