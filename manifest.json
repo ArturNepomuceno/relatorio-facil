@@ -1,6 +1,6 @@
 {
-  "name": "Relatório Fácil GCM",
-  "short_name": "Relatório GCM",
+"name": "Sistema Operacional - GCM",
+"short_name": "Sistema GCM",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
