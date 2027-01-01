@@ -138,7 +138,7 @@ function atributos(i,a,n,novo){const e=i.dom;
 function valores(i){const p=i.v.p,e=i.dom;if('checked' in p&&e.checked!==!!p.checked)e.checked=!!p.checked;
  if('value' in p){if(i.v.t==='option')e.value=p.value;else if(e.type!=='file'){const v=p.value===undefined||p.value===null?'':String(p.value);if(e.value!==v)e.value=v}}}
 function iniciarTela(v,el){el.textContent='';const r={v:{t:'div',p:{}},pai:null,nv:0,f:[],dom:el};filhos(r,[v]);posicionar(r);rodarEfeitos()}
-const VERSAO_APP='2026-12-31.7'; // troque a cada publicação: é assim que o celular percebe versão nova
+const VERSAO_APP='2026-12-31.8'; // troque a cada publicação: é assim que o celular percebe versão nova
 const KEY='rfgcm-rascunho';
 const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const F1=[['base','EQUIPE / BASE / INSPETORIA'],['data','DATA/HORA','datetime-local'],['numero','Nº DO RELATÓRIO GCM'],['bo','BOLETIM DE OCORRÊNCIA (SE HOUVER)'],
@@ -567,7 +567,7 @@ function duplicado(e){let d;try{d=JSON.parse(e.detalhe)}catch(x){return null}
  const m=/constraint\s+"?([\w.-]+)"?/i.exec(t),c=m?m[1]:'';
  if(c==='idx_um_servico_por_guarda')return'guarda';if(c==='idx_uma_equipe_por_viatura')return'viatura';
  console.warn('Entrada de serviço: constraint não mapeada:',c||t);return'outra'}
-const DUPLICADO={guarda:'Você já tem uma entrada de serviço aberta. A escala abaixo pode ser compartilhada normalmente.',viatura:'Esta viatura já tem uma equipe em serviço. A escala abaixo pode ser compartilhada normalmente.',outra:'Esta entrada de serviço já está registrada. A escala abaixo pode ser compartilhada normalmente.'};
+const DUPLICADO={guarda:'Você já tem uma entrada de serviço aberta. A escala abaixo pode ser compartilhada normalmente.',viatura:'Esta viatura já está de serviço. A escala abaixo pode ser compartilhada normalmente.',outra:'Esta entrada de serviço já está registrada. A escala abaixo pode ser compartilhada normalmente.'};
 // a resposta técnica do banco vai só para o console
 function amigavel(e){if(e instanceof TypeError||e.name==='AbortError'||e.message==='401')return motivo(e);
  console.error('Entrada de serviço:',e.message,e.detalhe||'');let c='';try{c=JSON.parse(e.detalhe).code||''}catch(x){}
