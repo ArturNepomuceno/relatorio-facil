@@ -138,7 +138,7 @@ function atributos(i,a,n,novo){const e=i.dom;
 function valores(i){const p=i.v.p,e=i.dom;if('checked' in p&&e.checked!==!!p.checked)e.checked=!!p.checked;
  if('value' in p){if(i.v.t==='option')e.value=p.value;else if(e.type!=='file'){const v=p.value===undefined||p.value===null?'':String(p.value);if(e.value!==v)e.value=v}}}
 function iniciarTela(v,el){el.textContent='';const r={v:{t:'div',p:{}},pai:null,nv:0,f:[],dom:el};filhos(r,[v]);posicionar(r);rodarEfeitos()}
-const VERSAO_APP='2027-01-01.2'; // troque a cada publicação: é assim que o celular percebe versão nova
+const VERSAO_APP='2027-01-01.3'; // troque a cada publicação: é assim que o celular percebe versão nova
 const KEY='rfgcm-rascunho';
 const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const F1=[['base','EQUIPE / BASE / INSPETORIA'],['data','DATA/HORA','datetime-local'],['numero','Nº DO RELATÓRIO GCM'],['bo','BOLETIM DE OCORRÊNCIA (SE HOUVER)'],
@@ -767,7 +767,7 @@ function faixaDe(per,de,ate){const h=new Date(),hoje=diaDe(h);if(per==='hoje')re
  return per==='datas'?[de||'',ate||'9999']:['','9999']}
 function Produtividade({u,abrir,visivel,foco}){const email=encodeURIComponent(u.mat+'@relatoriofacil.local'),LIMPO={q:'',nat:'',per:'',de:'',ate:''};
  const[rel,setRel]=useState(null),[serv,setServ]=useState(null),[oc,setOc]=useState(null),[erroR,setErroR]=useState(''),[erroS,setErroS]=useState(''),[aviso,setAviso]=useState(''),[indo,setIndo]=useState(false);
- const[fl,setFl]=useState(LIMPO),[max,setMax]=useState(30),[maxS,setMaxS]=useState(10),[pos]=useState({y:0});
+ const[fl,setFl]=useState(LIMPO),[max,setMax]=useState(30),[maxS,setMaxS]=useState(10),[pos]=useState({y:0}),[aba,setAba]=useState(foco==='servicos'?'serv':'rel');
  const filtro=(k,v)=>{setFl(a=>({...a,[k]:v}));setMax(30)};
  const carregar=async()=>{setIndo(true);try{await sincronizar(u.mat)}catch(e){}
   const a=(async()=>{try{const l=await lerTudo('relatorios?select=id,criado_em,numero,entrada_id,autor_email,srv:dados->s->servico->>id,f:dados->s->f&autor_email=eq.'+email+'&order=criado_em.desc,id');
@@ -780,8 +780,6 @@ function Produtividade({u,abrir,visivel,foco}){const email=encodeURIComponent(u.
   await Promise.all([a,b]);setIndo(false)};
  useEffect(()=>{carregar()},[]);
  useEffect(()=>{if(visivel)window.scrollTo(0,pos.y)},[visivel]);
- const pronto=(rel||erroR)&&(serv||erroS);
- useEffect(()=>{if(pronto&&foco==='servicos'&&!pos.foi){pos.foi=true;document.getElementById('meus-servicos').scrollIntoView()}},[!!pronto]);
  const tocar=async r=>{setAviso('');const y=window.scrollY;
   try{const[x]=await(await api('relatorios?select=id,criado_em,matricula,dados,numero,uid_local&id=eq.'+r.id+'&autor_email=eq.'+email,{cache:'no-store'})).json();
    if(!x){setAviso('Este relatório não está mais disponível. A lista foi atualizada.');return carregar()}pos.y=y;abrir(relDe(x))}
@@ -796,9 +794,10 @@ function Produtividade({u,abrir,visivel,foco}){const email=encodeURIComponent(u.
  const erroBox=t=>html`<p role="alert" className="text-sm font-bold text-red-700 break-words">${t}</p>`;
  return html`<div className="space-y-3">
   <div className="grid grid-cols-2 gap-2">${bloco('Relatórios hoje',conta(hoje))}${bloco('Relatórios neste mês',conta(mes))}${bloco('Relatórios neste ano',conta(hoje.slice(0,4)))}${bloco('Serviços neste mês',sm?sm.length:semS)}${bloco('Horas de serviço neste mês (serviços encerrados)',sm?hmin(sm.filter(e=>e.encerrado_em).reduce((t,e)=>t+minutosDe(e),0)):semS,' col-span-2')}</div>
+  <div role="tablist" className="grid grid-cols-2 gap-2">${[['rel','Relatórios'],['serv','Serviços']].map(([k,r])=>html`<button key=${k} role="tab" aria-selected=${aba===k} className=${'min-h-[48px] rounded-xl font-extrabold border-2 border-[#c9a227] '+(aba===k?'bg-[#0f2a4a] text-[#f2d675]':'bg-white')} onClick=${()=>setAba(k)}>${r}</button>`)}</div>
   ${fila>0&&html`<p className="text-sm font-bold">${fila} relatório(s) aguardando envio neste aparelho ainda não entram na contagem.</p>`}
   <button className=${MINI+' bg-white w-full'} disabled=${indo} onClick=${carregar}>${indo?'Carregando...':'Atualizar'}</button>
-  ${aviso&&erroBox(aviso)}
+  <div role="tabpanel" className="space-y-3" hidden=${aba!=='rel'}>${aviso&&erroBox(aviso)}
   <div className=${CAIXA}><h2 className="font-extrabold mb-2">Buscar relatórios</h2>
    <input className="in mb-2" aria-label="Número do relatório" placeholder="Número (ex.: 12 ou 012/2026)" value=${fl.q} onChange=${e=>filtro('q',e.target.value)}/>
    <select className="in mb-2" aria-label="Filtrar por natureza" value=${fl.nat} onChange=${e=>filtro('nat',e.target.value)}><option value="">Todas as naturezas</option>${nats.map(n=>html`<option key=${n} value=${n}>${n}</option>`)}</select>
@@ -811,13 +810,13 @@ function Produtividade({u,abrir,visivel,foco}){const email=encodeURIComponent(u.
   ${rel&&!achados.length&&!inverso&&html`<div className=${card+' text-center text-sm'}>${filtrado?'Nenhum relatório com esses filtros. Tente outro período ou toque em Limpar filtros.':'Você ainda não enviou relatórios. Quando enviar o primeiro, ele aparece aqui.'}</div>`}
   <div className="space-y-2">${achados.slice(0,max).map(r=>{const f=r.f||{};return html`<button key=${r.id} className=${card+' w-full text-left break-words'} onClick=${()=>tocar(r)}><div className="flex justify-between gap-3"><b>Nº ${r.numero||'sem número'}</b><span className="text-xs text-slate-600">${dh(r.criado_em)}</span></div><div className="text-sm font-bold">${natDe(f)||'Natureza não informada'}</div><div className="text-sm">${f.bairro||'Bairro não informado'} · ${f.desfecho||'Desfecho não informado'}</div></button>`})}</div>
   ${achados.length>max&&html`<button className=${MINI+' bg-white w-full'} onClick=${()=>setMax(max+30)}>Mostrar mais relatórios</button>`}
-  <h2 id="meus-servicos" className="font-extrabold pt-3" style=${{scrollMarginTop:'80px'}}>Meus serviços</h2>${erroS&&erroBox(erroS)}
+  </div><div role="tabpanel" className="space-y-3" hidden=${aba!=='serv'}><h2 className="font-extrabold">Meus serviços</h2>${erroS&&erroBox(erroS)}
   ${serv&&!serv.length&&html`<div className=${card+' text-center text-sm'}>Nenhum serviço registrado ainda.</div>`}
   <div className="space-y-2">${(serv||[]).slice(0,maxS).map(e=>html`<div key=${e.id} className=${card+' text-sm break-words'}><div className="flex justify-between items-center gap-3"><b>${dh(e.inicio)}</b>${!e.encerrado_em&&html`<span className="px-2 py-0.5 rounded-full text-xs font-bold bg-green-50 text-green-800">em serviço</span>`}</div>
    <p>Viatura: <b>${vtr(e)}</b>${e.responsavel===u.mat?'':' · registrada por '+quem(e)}</p>
    <p>Duração: ${hmin(minutosDe(e))}${e.encerrado_em?'':' até agora'} · KM rodados: ${!e.viatura?'a pé':!e.encerrado_em?'em andamento':e.km_final===null||e.km_final===undefined?'sem KM final':e.km_final-(e.km_inicial||0)}</p>
    <p>${oc?'Ocorrências da equipe: '+(oc[e.id]||0):rel?'Ocorrências registradas por você: '+minhas(e):'Ocorrências: -'}</p></div>`)}</div>
-  ${serv&&serv.length>maxS&&html`<button className=${MINI+' bg-white w-full'} onClick=${()=>setMaxS(maxS+20)}>Mostrar mais serviços</button>`}</div>`}
+  ${serv&&serv.length>maxS&&html`<button className=${MINI+' bg-white w-full'} onClick=${()=>setMaxS(maxS+20)}>Mostrar mais serviços</button>`}</div></div>`}
 function Painel({u,modo,voltar,editarNoForm,abaIni,foco}){const cmd=modo==='painel',br=PADRAO;
  const[aba,setAba]=useState(abaIni||'rel'),[q,setQ]=useState(''),[data,setData]=useState(''),[ver,setVer]=useState(null),[us,setUs]=useState({}),[sol,setSol]=useState([]),[msg,setMsg]=useState(''),[n,setN]=useState({perfil:'Agente'});
  useEffect(()=>{usuarios().then(setUs)},[]);
