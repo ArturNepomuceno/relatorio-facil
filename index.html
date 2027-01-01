@@ -138,7 +138,7 @@ function atributos(i,a,n,novo){const e=i.dom;
 function valores(i){const p=i.v.p,e=i.dom;if('checked' in p&&e.checked!==!!p.checked)e.checked=!!p.checked;
  if('value' in p){if(i.v.t==='option')e.value=p.value;else if(e.type!=='file'){const v=p.value===undefined||p.value===null?'':String(p.value);if(e.value!==v)e.value=v}}}
 function iniciarTela(v,el){el.textContent='';const r={v:{t:'div',p:{}},pai:null,nv:0,f:[],dom:el};filhos(r,[v]);posicionar(r);rodarEfeitos()}
-const VERSAO_APP='2027-01-01.5'; // troque a cada publicação: é assim que o celular percebe versão nova
+const VERSAO_APP='2027-01-01.6'; // troque a cada publicação: é assim que o celular percebe versão nova
 const KEY='rfgcm-rascunho';
 const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const F1=[['base','EQUIPE / BASE / INSPETORIA'],['data','DATA/HORA','datetime-local'],['numero','Nº DO RELATÓRIO GCM'],['bo','BOLETIM DE OCORRÊNCIA (SE HOUVER)'],
@@ -398,7 +398,30 @@ const Moldura=({titulo,children})=>{const br=PADRAO;return html`<div className="
  <div className="flex justify-center gap-6 mb-3">${['pref','gcm'].map(k=>html`<img key=${k} src=${br[k].src} alt="Brasão" className="w-20 h-20 object-contain bg-white rounded-xl p-1"/>`)}</div>
  <h1 className="text-center font-extrabold text-xl mb-4">${titulo}</h1><div className="bg-white rounded-2xl p-4 border-t-4 border-[#c9a227] shadow-sm">${children}</div></div>`};
 
-function Login({entrar}){const[m,setM]=useState(''),[senha,setSenha]=useState(''),[msg,setMsg]=useState(AVISO),[esq,setEsq]=useState(false);
+// tira o fundo claro em volta do brasão (só o que encosta na borda), sem tocar no branco de dentro
+const SEM_FUNDO={};
+function semFundo(src){return SEM_FUNDO[src]||(SEM_FUNDO[src]=new Promise(ok=>{const img=new Image();img.onerror=()=>{delete SEM_FUNDO[src];ok(src)};
+ img.onload=()=>{try{const k=Math.min(1,420/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+  const im=x.getImageData(0,0,w,h),d=im.data,fora=new Uint8Array(w*h),pilha=[],claro=i=>d[i*4+3]<20||Math.min(d[i*4],d[i*4+1],d[i*4+2])>205;
+  const poe=i=>{if(!fora[i]&&claro(i)){fora[i]=1;pilha.push(i)}};
+  for(let a=0;a<w;a++){poe(a);poe((h-1)*w+a)}for(let b=0;b<h;b++){poe(b*w);poe(b*w+w-1)}
+  while(pilha.length){const i=pilha.pop(),a=i%w;if(a)poe(i-1);if(a<w-1)poe(i+1);if(i>=w)poe(i-w);if(i<w*(h-1))poe(i+w)}
+  // contorno: desfaz a mistura com o branco para não sobrar halo
+  for(let i=0;i<w*h;i++){if(fora[i]){d[i*4+3]=0;continue}const a=i%w;let perto=false;for(let dy=-2;dy<=2&&!perto;dy++)for(let dx=-2;dx<=2;dx++){const p=a+dx,q=i+dy*w+dx;if(p>=0&&p<w&&q>=0&&q<w*h&&fora[q]){perto=true;break}}
+   if(perto){const al=Math.min(1,(255-Math.min(d[i*4],d[i*4+1],d[i*4+2]))/150);if(al<1){for(let n=0;n<3;n++)d[i*4+n]=al>.05?Math.max(0,(d[i*4+n]-(1-al)*255)/al):0;d[i*4+3]=Math.round(al*255)}}}
+  x.putImageData(im,0,0);ok(c.toDataURL('image/png'))}catch(e){ok(src)}};img.src=src}))}
+function BrasaoLogin({src,alt}){const[s,setS]=useState('');useEffect(()=>{let vivo=true;semFundo(src).then(x=>{if(vivo)setS(x)});return()=>{vivo=false}},[src]);
+ return html`<div style=${{width:'116px',height:'124px'}}>${s&&html`<img src=${s} alt=${alt} className="w-full object-contain" style=${{height:'124px',filter:'drop-shadow(0 0 1px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(255,255,255,.8)) drop-shadow(0 4px 8px rgba(0,0,0,.45))'}}/>`}</div>`}
+// foto em fundo-login.jpg; sem o arquivo, fica o azul marinho
+const FundoLogin=({children,folga})=>html`<div style=${{minHeight:'100vh',position:'relative',paddingBottom:folga+'px'}}>
+ <div aria-hidden="true" style=${{position:'fixed',top:0,right:0,bottom:0,left:0,backgroundColor:'#0f2a4a',backgroundImage:'linear-gradient(rgba(10,28,54,.72),rgba(10,28,54,.6) 55%,rgba(10,28,54,.38)),url(fundo-login.jpg)',backgroundSize:'cover',backgroundPosition:'center bottom'}}></div>
+ <div className="max-w-md mx-auto p-4" style=${{position:'relative',paddingTop:'calc(20px + env(safe-area-inset-top,0px))'}}><div className="rounded-2xl p-4" style=${{background:'rgba(15,42,74,.74)',border:'1px solid rgba(201,162,39,.65)',borderTop:'4px solid #c9a227',boxShadow:'0 12px 32px rgba(0,0,0,.4)',color:'#fff'}}>${children}</div></div></div>`;
+function Login({entrar}){const[folga,setFolga]=useState(0);
+ // teclado aberto: abre espaço embaixo e rola até o botão aparecer
+ useEffect(()=>{const vv=window.visualViewport;if(!vv)return;let t;const f=()=>{const teclado=Math.max(0,Math.round(window.innerHeight-vv.height*vv.scale));setFolga(teclado>120?teclado:0);clearTimeout(t);
+   t=setTimeout(()=>{const b=document.getElementById('botao-entrar'),e=document.activeElement;if(!b||!e||e.tagName!=='INPUT')return;const falta=b.getBoundingClientRect().bottom+12-(vv.offsetTop+vv.height);if(falta>0)window.scrollBy(0,falta)},120)};
+  vv.addEventListener('resize',f);document.addEventListener('focusin',f);return()=>{clearTimeout(t);vv.removeEventListener('resize',f);document.removeEventListener('focusin',f)}},[]);
+ const[m,setM]=useState(''),[senha,setSenha]=useState(''),[msg,setMsg]=useState(AVISO),[esq,setEsq]=useState(false);
  const[,tique]=useState(0);useEffect(()=>{const t=setInterval(()=>tique(x=>x+1),1000);return()=>clearInterval(t)},[]);
  const espera=Math.max(0,Math.ceil(((ler(UK,{})[m.trim()]?.ate||0)-Date.now())/1000));
  const logar=async()=>{const us=await usuarios(),k=m.trim();if(!ehSB(k))return setMsg('Matrícula ou senha incorreta.');
@@ -418,12 +441,14 @@ function Login({entrar}){const[m,setM]=useState(''),[senha,setSenha]=useState(''
    if(!r.ok){const t=await r.text();if(r.status===409||t.includes('PEDIDO_PENDENTE'))return setMsg('Já existe um pedido aguardando o comandante.');
     if(t.includes('PEDIDO_RECENTE'))return setMsg('Aguarde 1 hora para pedir de novo.');throw new Error(r.status)}setMsg('Solicitação enviada ao Comandante. Aguarde a nova senha temporária.')}
   catch(e){setMsg('Não foi possível enviar a solicitação. Verifique a internet e tente de novo.')}};
- return html`<${Moldura} titulo="RELATÓRIO FÁCIL GCM - Crateús/CE">
+ return html`<${FundoLogin} folga=${folga}>
+  <div className="flex justify-center gap-6 mb-3"><${BrasaoLogin} src=${PADRAO.pref.src} alt="Brasão da Prefeitura de Crateús"/><${BrasaoLogin} src=${PADRAO.gcm.src} alt="Brasão da Guarda Civil Municipal"/></div>
+  <h1 className="text-center font-extrabold text-2xl">Bem-vindo</h1><p className="text-center font-bold mb-3 text-[#e6c95c]">Sistema Operacional - GCM</p>
   <${Campo} def=${['m','MATRÍCULA']} v=${m} set=${(k,v)=>setM(v)}/>
   ${!esq&&html`<${Senha} r="SENHA" v=${senha} set=${setSenha} enter=${logar}/>`}
-  <p role="alert" className="text-sm font-bold text-red-700 mb-2">${msg}</p>
+  ${msg&&html`<p role="alert" className="text-sm font-bold text-red-700 mb-2 bg-white rounded-lg p-2 break-words">${msg}</p>`}
   ${!esq&&espera>0&&html`<p className="font-bold mb-2">Tente de novo em ${Math.floor(espera/60)}:${String(espera%60).padStart(2,'0')}</p>`}
-  <button className=${AZUL} disabled=${!esq&&espera>0} style=${{opacity:!esq&&espera>0?.5:1}} onClick=${esq?pedir:logar}>${esq?'SOLICITAR NOVA SENHA':'ENTRAR'}</button>
+  <button id="botao-entrar" className="w-full min-h-[54px] rounded-2xl font-extrabold bg-[#c9a227] text-[#0f2a4a]" disabled=${!esq&&espera>0} style=${{opacity:!esq&&espera>0?.5:1}} onClick=${esq?pedir:logar}>${esq?'SOLICITAR NOVA SENHA':'ENTRAR'}</button>
   <button className="w-full min-h-[48px] underline" onClick=${()=>{setEsq(!esq);setMsg('')}}>${esq?'Voltar ao login':'Esqueci minha senha'}</button><//>`}
 
 function Trocar({u,pronto,sair}){const[a,setA]=useState(''),[b,setB]=useState(''),[msg,setMsg]=useState(''),[indo,setIndo]=useState(false);
